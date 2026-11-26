@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>⚔️ 肌動 RPG - 智能體感健身冒險</title>
+  <title>⚔️ KINETO 奇動 - AI 智能體感健身冒險</title>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
@@ -19,6 +19,7 @@
       --accent-cyan: #00e5ff;
       --accent-red: #ff1744;
       --accent-gold: #ffea00;
+      --accent-diamond: #40c4ff;
       --text-main: #ffffff;
       --text-muted: #9094b0;
       --rarity-common: #b0bec5;
@@ -40,13 +41,16 @@
     }
     .top-bar {
       position: sticky; top: 0; z-index: 100;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
       background: rgba(11, 12, 20, 0.92); backdrop-filter: blur(14px);
-      padding: 12px 16px; border-bottom: 1px solid rgba(41, 121, 255, 0.25);
+      padding: 10px 12px; border-bottom: 1px solid rgba(41, 121, 255, 0.25);
     }
-    .user-badge { display: flex; align-items: center; gap: 8px; }
-    .lvl-tag { background: linear-gradient(135deg, #00b0ff, #2979ff); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 900; }
-    .gold-tag { background: linear-gradient(135deg, #2b220a, #1a1405); border: 1px solid #ffab00; color: var(--accent-gold); padding: 4px 12px; border-radius: 12px; font-size: 13px; font-weight: bold; }
+    .user-badge { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .user-badge strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
+    .lvl-tag { background: linear-gradient(135deg, #00b0ff, #2979ff); padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 900; flex-shrink: 0; }
+    .currency-bar { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .gold-tag { background: linear-gradient(135deg, #2b220a, #1a1405); border: 1px solid #ffab00; color: var(--accent-gold); padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+    .diamond-tag { background: linear-gradient(135deg, #082438, #071526); border: 1px solid #00e5ff; color: #80d8ff; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; white-space: nowrap; }
 
     .content-area { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
     .view-section { display: none; flex-direction: column; gap: 12px; animation: fadeIn 0.25s ease; flex: 1; }
@@ -83,63 +87,10 @@
     @keyframes spinMagic { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes floatVivid { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
 
-    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; position: relative; z-index: 2; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; position: relative; z-index: 2; }
     .stat-box { background: rgba(16, 18, 32, 0.85); padding: 12px; border-radius: 14px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(6px); }
     .stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
     .stat-val { font-size: 20px; font-weight: 900; }
-
-    /* 大廳每日步數與里程面板 */
-    .step-tracker-panel {
-      background: rgba(14, 18, 34, 0.9);
-      border: 1px solid rgba(0, 229, 255, 0.35);
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      position: relative;
-      z-index: 2;
-    }
-    .step-panel-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-width: 0;
-    }
-    .step-icon-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: rgba(0, 229, 255, 0.15);
-      border: 1px solid rgba(0, 229, 255, 0.4);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 20px;
-      flex-shrink: 0;
-    }
-    .step-status-sub {
-      font-size: 10px;
-      color: #84ffff;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .btn-step-action {
-      background: rgba(0, 229, 255, 0.18);
-      border: 1px solid #00e5ff;
-      color: #84ffff;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: bold;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
 
     .bar-bg { width: 100%; height: 12px; background-color: rgba(10, 12, 22, 0.85); border-radius: 6px; overflow: hidden; margin: 4px 0; border: 1px solid rgba(255,255,255,0.1); }
     .bar-fill { height: 100%; transition: width 0.3s ease; }
@@ -150,7 +101,10 @@
     button:active:not(:disabled) { transform: scale(0.96); }
     button:disabled { cursor: not-allowed; opacity: 0.6; }
     .btn-primary { width: 100%; padding: 14px; font-size: 15px; background: linear-gradient(135deg, #00e676, #00b0ff); color: #000; font-weight: 900; box-shadow: 0 4px 18px rgba(0, 230, 118, 0.35); }
-    .btn-logout { background: rgba(255, 23, 68, 0.15); color: var(--accent-red); border: 1px solid rgba(255, 23, 68, 0.3); padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+    .btn-logout { background: rgba(255, 23, 68, 0.15); color: var(--accent-red); border: 1px solid rgba(255, 23, 68, 0.3); padding: 4px 7px; font-size: 10px; border-radius: 6px; }
+    .btn-buy-gold { width: 100%; padding: 7px 6px; background: linear-gradient(135deg, #ffab00, #ff6d00); color: #000; font-size: 11px; font-weight: 900; border-radius: 8px; }
+    .btn-exchange-premium { width: 100%; padding: 7px 6px; background: linear-gradient(135deg, #00e5ff, #d500f9); color: #fff; font-size: 11px; font-weight: 900; border-radius: 8px; box-shadow: 0 0 12px rgba(213, 0, 249, 0.35); }
+    .btn-exchange-locked { width: 100%; padding: 7px 6px; background: #191d30; color: var(--text-muted); border: 1px solid #2e3452; font-size: 10px; border-radius: 8px; }
 
     .bottom-nav {
       position: fixed; bottom: 0; width: 100%; max-width: 480px;
@@ -165,6 +119,7 @@
     .checkin-btn.claimed { background: rgba(25, 28, 45, 0.8); color: var(--text-muted); border: 1px solid #2b2b40; }
     
     .task-row { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #191c30, #121424); padding: 12px; border-radius: 14px; margin-bottom: 8px; border: 1px solid #292d47; font-size: 12px; gap: 10px; }
+    .task-row.hard-task { border-color: rgba(0, 229, 255, 0.45); background: linear-gradient(135deg, #132138, #111629); }
     .task-info { flex: 1; }
     .task-progress-bg { width: 100%; height: 7px; background: #0b0c14; border-radius: 4px; overflow: hidden; margin-top: 6px; border: 1px solid #222538; }
     .task-progress-fill { height: 100%; background: linear-gradient(90deg, #2979ff, #00e5ff); transition: width 0.3s ease; }
@@ -183,6 +138,9 @@
     .quest-node.cleared { border-color: var(--accent-green); background: radial-gradient(circle at 10% 50%, rgba(0, 230, 118, 0.15), transparent 60%), linear-gradient(135deg, #11261e, #0e141c); }
     .quest-node.boss-node { border-color: var(--accent-red); background: radial-gradient(circle at 15% 50%, rgba(255, 23, 68, 0.28), transparent 65%), linear-gradient(135deg, #2e111b, #140d18); }
     .monster-svg-avatar { width: 54px; height: 54px; border-radius: 14px; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.14); display: flex; justify-content: center; align-items: center; flex-shrink: 0; padding: 3px; }
+    .bonus-tag-mini { display: inline-block; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px; margin-top: 3px; }
+    .tag-onetrial { background: rgba(255, 234, 0, 0.16); border: 1px solid rgba(255, 234, 0, 0.5); color: #ffea00; }
+    .tag-boss2x { background: rgba(255, 23, 68, 0.22); border: 1px solid rgba(255, 82, 82, 0.6); color: #ff8a80; }
 
     /* 滿屏上下雙卡池：祈願轉蛋所 */
     .gacha-fullscreen-wrap { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: calc(100dvh - 155px); }
@@ -339,6 +297,7 @@
     .item-card {
       background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.06) 0%, transparent 65%), linear-gradient(160deg, #191c30 0%, #101220 100%);
       border: 1.5px solid #282c47; border-radius: 16px; padding: 12px; text-align: center; position: relative; width: 100%;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
     .item-card.equipped { border-color: var(--accent-green); box-shadow: inset 0 0 18px rgba(0,230,118,0.18); }
     .rarity-common { border-color: #607d8b; }
@@ -351,7 +310,8 @@
     .badge-legendary { color: var(--rarity-legendary); }
     .item-icon-box { width: 60px; height: 60px; margin: 6px auto; display: flex; justify-content: center; align-items: center; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.65)); }
     .item-icon-box svg { width: 100%; height: 100%; }
-    .list-row { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #181b2e, #111322); padding: 12px 14px; border-radius: 12px; margin-bottom: 8px; font-size: 13px; border: 1px solid #262a45; width: 100%; }
+    .cost-pill-row { font-size: 10px; line-height: 1.45; margin-bottom: 8px; padding: 4px 6px; border-radius: 8px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); }
+    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: linear-gradient(135deg, #181b2e, #111322); padding: 12px 14px; border-radius: 12px; margin-bottom: 8px; font-size: 13px; border: 1px solid #262a45; width: 100%; }
   </style>
 </head>
 <body>
@@ -362,7 +322,7 @@
       <div style="font-size: 48px; margin-bottom: 8px;">📷</div>
       <h3 style="margin: 0 0 8px 0; font-size: 18px;">開啟 AI 體感鏡頭權限</h3>
       <p style="color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 0;">
-        《肌動 RPG》採用嚴格科學關節判別（需全身 12 個關鍵點入鏡），偵測您的深蹲、開合跳與高抬腿動作來驅動角色攻擊怪物。是否同意開啟鏡頭？
+        《KINETO 奇動》採用嚴格科學關節判別（需全身 12 個關鍵點入鏡），偵測您的深蹲、開合跳與高抬腿動作來驅動角色攻擊怪物。是否同意開啟鏡頭？
       </p>
       <div class="modal-btn-stack">
         <button onclick="grantCameraConsent()" style="padding: 14px; background: var(--accent-green); color: #000; font-size: 15px;">✅ 同意並開啟鏡頭</button>
@@ -377,7 +337,7 @@
       <div style="font-size: 12px; color: var(--accent-gold); font-weight: bold;">✨ 祈願召喚結果 ✨</div>
       <h3 style="margin: 4px 0 8px 0; font-size: 19px;" id="gacha-modal-title">獲得神兵碎片</h3>
       <div class="gacha-results-grid" id="gacha-results-grid"></div>
-      <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">碎片已自動存入「角色/背包 ➔ 奧術碎片合成爐」中！</div>
+      <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">碎片僅能透過轉蛋獲得！已自動存入「奧術碎片合成爐」中！</div>
       <button onclick="closeGachaModal()" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #ffab00, #ff6d00); color: #000; font-size: 14px;">確認收下</button>
     </div>
   </div>
@@ -497,7 +457,7 @@
             </g>
           </g>
         </svg>
-        <h1 style="margin: 0 0 8px 0; font-size: 28px; font-weight: 900; color: #fff;">肌動 RPG</h1>
+        <h1 style="margin: 0 0 8px 0; font-size: 28px; font-weight: 900; color: #fff; letter-spacing: 1px;">KINETO 奇動</h1>
         <p style="color: #b0bec5; font-size: 13px; margin-bottom: 24px; line-height: 1.5;">
           AI 科學化體感健身冒險！<br>深蹲、開合跳化為真實劍氣，鍛造 25 件神兵與 7 大戰寵！
         </p>
@@ -508,11 +468,12 @@
     <div id="app-container" style="display: none; width: 100%; flex: 1; flex-direction: column;">
       <div class="top-bar">
         <div class="user-badge">
-          <strong id="ui-name" style="font-size: 15px;">--</strong>
+          <strong id="ui-name" style="font-size: 14px;">--</strong>
           <span class="lvl-tag">Lv.<span id="ui-lvl">1</span></span>
         </div>
-        <div style="display: flex; align-items: center; gap: 8px;">
+        <div class="currency-bar">
           <span class="gold-tag">💰 <span id="top-gold">0</span></span>
+          <span class="diamond-tag">💎 <span id="top-diamonds">0</span></span>
           <button class="btn-logout" id="btn-logout">登出</button>
         </div>
       </div>
@@ -527,8 +488,8 @@
                 <div class="banner-tag-row">
                   <span class="gacha-pill pill-cyan" id="cam-ready-indicator">📷 鏡頭待命</span>
                 </div>
-                <h2 class="banner-title" style="color: #e0f2f1;">🏰 冒險者公會聖殿</h2>
-                <p class="banner-subtitle" style="margin-bottom: 0;">燃燒體能極限，累積經驗升階解鎖神聖戰力！</p>
+                <h2 class="banner-title" style="color: #e0f2f1;">🏰 冒險者大廳</h2>
+                <p class="banner-subtitle" style="margin-bottom: 0;">挑戰高難度懸賞與首通關卡贏取💎鑽石，轉蛋抽碎片鍛造神兵！</p>
               </div>
               <div class="banner-art-box">
                 <svg viewBox="0 0 200 200">
@@ -549,7 +510,7 @@
               </div>
             </div>
             
-            <button class="checkin-btn" id="btn-daily-checkin" onclick="claimDailyCheckin()">📅 點擊領取今日簽到獎勵 (+150 金幣)</button>
+            <button class="checkin-btn" id="btn-daily-checkin" onclick="claimDailyCheckin()">📅 點擊領取今日簽到獎勵 (+200 金幣)</button>
 
             <div class="stat-grid">
               <div class="stat-box">
@@ -562,19 +523,6 @@
               </div>
             </div>
 
-            <!-- 🚶 今日步行步數與防手搖狀態面板 -->
-            <div class="step-tracker-panel">
-              <div class="step-panel-left">
-                <div class="step-icon-badge">🚶</div>
-                <div style="min-width: 0;">
-                  <div style="font-size: 11px; color: var(--text-muted);">今日步行步數 (約 <span id="home-walk-meters" style="color:var(--accent-cyan); font-weight:bold;">0</span> m)</div>
-                  <div style="font-size: 18px; font-weight: 900; color: #fff;"><span id="home-daily-steps">0</span> <span style="font-size:12px; font-weight:normal; color:var(--text-muted);">步</span></div>
-                  <div class="step-status-sub" id="step-engine-status">防作弊步態引擎待命中</div>
-                </div>
-              </div>
-              <button class="btn-step-action" id="btn-step-sensor" onclick="enableStepSensor()">📱 開啟計步感應</button>
-            </div>
-
             <div style="position: relative; z-index: 2; font-size: 12px; color: #b0bec5; display: flex; justify-content: space-between;">
               <span>勇者經驗值 (EXP)</span>
               <span><b id="home-exp" style="color: white;">0</b> / <span id="home-maxexp">100</span></span>
@@ -585,8 +533,8 @@
           <div class="card" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <h3 style="margin: 0;">📜 公會每日懸賞任務</h3>
-                <span class="gacha-pill pill-cyan" id="daily-moves-summary">今日動作：0下 | 行走：0m</span>
+                <h3 style="margin: 0;">📜 每日懸賞任務</h3>
+                <span class="gacha-pill pill-cyan" id="daily-moves-summary">今日動作：0 下</span>
               </div>
               <div id="daily-tasks-container"></div>
             </div>
@@ -600,10 +548,11 @@
             <div class="banner-header-split" style="margin-bottom: 0;">
               <div class="banner-header-text">
                 <div class="banner-tag-row">
-                  <span class="gacha-pill pill-gold">每5關首領降臨</span>
+                  <span class="gacha-pill pill-gold">僅限首次通關領獎</span>
+                  <span class="gacha-pill pill-crimson">魔王關2倍 · 一次通關2倍</span>
                 </div>
                 <h2 class="banner-title" style="color: #ffcdd2;">🗺️ 20關深淵討伐地圖</h2>
-                <p class="banner-subtitle" style="margin: 0;">20 隻各異魔物鎮守！點擊已解鎖關卡展開雙畫面實況對決！</p>
+                <p class="banner-subtitle" style="margin: 0;">首次通關可獲金幣、經驗與💎鑽石；魔王關與一次就通關皆享雙倍獎勵（最高4倍）！</p>
               </div>
               <div class="banner-art-box">
                 <svg viewBox="0 0 200 200">
@@ -635,11 +584,11 @@
             <div class="banner-header-split" style="margin-bottom: 0;">
               <div class="banner-header-text">
                 <div class="banner-tag-row">
-                  <span class="gacha-pill pill-gold">25件神兵防具</span>
-                  <span class="gacha-pill pill-crimson">7大兇猛戰寵</span>
+                  <span class="gacha-pill pill-gold">一般/精良 💰金幣直購</span>
+                  <span class="gacha-pill pill-cyan">史詩/傳說 💎鑽石+🔮轉蛋碎片</span>
                 </div>
-                <h2 class="banner-title" style="color: #fff8e1;">🛒 傳說軍械與戰寵圖鑑</h2>
-                <p class="banner-subtitle" style="margin: 0;">一覽 25 件頂尖神兵與 7 隻兇猛戰寵，透過碎片合成解鎖逆天戰力！</p>
+                <h2 class="banner-title" style="color: #fff8e1;">🛒 傳說軍械與戰寵商城</h2>
+                <p class="banner-subtitle" style="margin: 0;">一般與精良品階可用金幣直購；史詩與傳說級須集滿鑽石與轉蛋碎片方可兌換！</p>
               </div>
               <div class="banner-art-box">
                 <svg viewBox="0 0 200 200">
@@ -660,7 +609,7 @@
 
           <div class="card" style="flex: 1;">
             <div class="shop-tabs">
-              <button class="shop-tab-btn active" onclick="switchShopTab('equipment')">🛡️ 神兵防具圖鑑 (25件)</button>
+              <button class="shop-tab-btn active" onclick="switchShopTab('equipment')">🛡️ 神兵防具商城 (25件)</button>
               <button class="shop-tab-btn" onclick="switchShopTab('pets')">🐾 兇猛戰寵契約 (7隻)</button>
             </div>
             <div id="shop-equipment-section">
@@ -703,8 +652,8 @@
 
               <div class="banner-top-info">
                 <div class="banner-tag-row">
-                  <span class="gacha-pill pill-gold">25件神兵全收錄</span>
-                  <span class="gacha-pill pill-cyan">必掉神兵碎片</span>
+                  <span class="gacha-pill pill-gold">碎片唯一來源</span>
+                  <span class="gacha-pill pill-cyan">25件神兵全收錄</span>
                 </div>
                 <h2 class="banner-title" style="color: #e0f7fa;">⚔️ 星界神兵鍛造池</h2>
                 <p class="banner-subtitle">凝聚奧術星火，隨機召喚 25 件傳說神兵、星冕神盔與不朽神鎧碎片！</p>
@@ -716,12 +665,12 @@
               <div class="banner-action-row">
                 <button class="btn-gacha-single" onclick="gachaPull('equipment', 1)">
                   <span style="font-size: 13px;">🗡️ 單抽鍛造</span>
-                  <span style="font-size: 11px; color: var(--accent-gold);">💰 300 金幣</span>
+                  <span style="font-size: 11px; color: var(--accent-gold);">💰 350 金幣</span>
                 </button>
                 <button class="btn-gacha-multi btn-multi-equip" onclick="gachaPull('equipment', 10)">
                   <span class="discount-ribbon">9折必出高階</span>
                   <span style="font-size: 14px; font-weight: 900;">⚡ 十連神兵祈願</span>
-                  <span style="font-size: 11px; color: #ffea00;">💰 2,700 金幣</span>
+                  <span style="font-size: 11px; color: #ffea00;">💰 3,150 金幣</span>
                 </button>
               </div>
             </div>
@@ -750,7 +699,7 @@
 
               <div class="banner-top-info">
                 <div class="banner-tag-row">
-                  <span class="gacha-pill pill-crimson">兇猛狂暴戰寵</span>
+                  <span class="gacha-pill pill-crimson">碎片唯一來源</span>
                   <span class="gacha-pill pill-gold">超高額攻擊羈絆</span>
                 </div>
                 <h2 class="banner-title" style="color: #ffd0e0;">🐉 深淵魔獸召喚陣</h2>
@@ -763,12 +712,12 @@
               <div class="banner-action-row">
                 <button class="btn-gacha-single" onclick="gachaPull('pet', 1)">
                   <span style="font-size: 13px;">🐾 單抽召喚</span>
-                  <span style="font-size: 11px; color: var(--accent-gold);">💰 400 金幣</span>
+                  <span style="font-size: 11px; color: var(--accent-gold);">💰 450 金幣</span>
                 </button>
                 <button class="btn-gacha-multi btn-multi-pet" onclick="gachaPull('pet', 10)">
                   <span class="discount-ribbon">9折必出高階</span>
                   <span style="font-size: 14px; font-weight: 900;">🔥 十連深淵契約</span>
-                  <span style="font-size: 11px; color: #ffea00;">💰 3,600 金幣</span>
+                  <span style="font-size: 11px; color: #ffea00;">💰 4,050 金幣</span>
                 </button>
               </div>
             </div>
@@ -876,7 +825,7 @@
             <div id="equip-bag-section" style="display: none;">
               <div class="vivid-hero-banner theme-rank" style="margin-bottom: 12px; padding: 14px;">
                 <h3 style="margin: 0 0 4px 0; color: #84ffff;">🔮 奧術靈魂碎片合成爐</h3>
-                <p style="margin: 0; font-size: 11px; color: #c5cae9;">收集滿指定數量的裝備或戰寵碎片，即可在此直接鍛造 25 件神兵與契約戰寵！</p>
+                <p style="margin: 0; font-size: 11px; color: #c5cae9;">碎片僅能透過轉蛋獲得！一般／精良可純用碎片合成；史詩／傳說品階須同時消耗「💎 鑽石 ＋ 🔮 靈魂碎片」方能鍛造！</p>
               </div>
               <div id="shards-container"></div>
             </div>
@@ -892,7 +841,7 @@
                   <span class="gacha-pill pill-cyan">全服即時同步</span>
                 </div>
                 <h2 class="banner-title" style="color: #fff9c4;">🏆 王者榮耀英雄榜</h2>
-                <p class="banner-subtitle" style="margin: 0;">與全服勇者比拚累積體感運動次數，爭奪最強肌動王者稱號！</p>
+                <p class="banner-subtitle" style="margin: 0;">與全服勇者比拚累積體感運動次數，爭奪最強奇動王者稱號！</p>
               </div>
               <div class="banner-art-box">
                 <svg viewBox="0 0 200 200">
@@ -974,22 +923,21 @@
 
     let currentUser = null;
     let playerData = {
-      level: 1, exp: 0, maxExp: 100, baseAtk: 10, totalSquats: 0, gold: 500,
+      level: 1, exp: 0, maxExp: 100, baseAtk: 10, totalSquats: 0, gold: 500, diamonds: 0,
       inventory: ["新手木棒"],
       equipped: { weapon: "新手木棒", head: "無", chest: "無", shoes: "無" },
-      pets: [], equippedPet: null, clearedStages: [], shards: {}, friends: [],
-      lastCheckin: "", dailyDate: "", dailyMoves: 0, dailyStages: 0, dailySteps: 0, claimedTasks: []
+      pets: [], equippedPet: null, clearedStages: [], stageAttempts: {}, shards: {}, friends: [],
+      lastCheckin: "", dailyDate: "", dailyMoves: 0, dailyStages: 0, claimedTasks: []
     };
 
     let currentShopFilter = "all";
     let currentInvFilter = "all";
-    const STEP_LENGTH_METERS = 0.8;
 
+    // 每日懸賞任務（共 3 項，唯有最高難度的第 3 項「完成 25 下體感動作」才給予鑽石；碎片僅限轉蛋取得）
     const dailyQuestsConfig = [
-      { id: "daily_walk_1000m", title: "🚶 每日行走 1000m", rewardText: "獎勵：+120 金幣 & 疾風之靴碎片 x3", target: 1000, unit: "m", getProgress: () => Math.floor((playerData.dailySteps || 0) * STEP_LENGTH_METERS), goldReward: 120, shardItem: "疾風之靴", shardCount: 3 },
-      { id: "daily_10_moves", title: "🔥 完成 10 下體感動作", rewardText: "獎勵：+100 金幣 & 精鋼戰劍碎片 x3", target: 10, unit: "下", getProgress: () => playerData.dailyMoves || 0, goldReward: 100, shardItem: "精鋼戰劍", shardCount: 3 },
-      { id: "daily_1_stage", title: "⚔️ 擊敗任一關卡魔王 1 次", rewardText: "獎勵：+150 金幣 & 地獄烈焰獸碎片 x2", target: 1, unit: "次", getProgress: () => playerData.dailyStages || 0, goldReward: 150, shardItem: "地獄烈焰獸", shardCount: 2 },
-      { id: "daily_25_moves", title: "💪 深度燃脂：完成 25 下體感動作", rewardText: "獎勵：+300 金幣 & 烈焰巨斧碎片 x2", target: 25, unit: "下", getProgress: () => playerData.dailyMoves || 0, goldReward: 300, shardItem: "烈焰巨斧", shardCount: 2 }
+      { id: "daily_10_moves", title: "🔥 完成 10 下體感動作", rewardText: "獎勵：+150 金幣", target: 10, unit: "下", isHard: false, getProgress: () => playerData.dailyMoves || 0, goldReward: 150, diamondReward: 0 },
+      { id: "daily_1_stage", title: "⚔️ 擊敗任一關卡魔王 1 次", rewardText: "獎勵：+250 金幣", target: 1, unit: "次", isHard: false, getProgress: () => playerData.dailyStages || 0, goldReward: 250, diamondReward: 0 },
+      { id: "daily_25_moves", title: "💪 高難度挑戰：完成 25 下體感動作", rewardText: "高難度獎勵：+400 金幣 & +20 💎 鑽石", target: 25, unit: "下", isHard: true, getProgress: () => playerData.dailyMoves || 0, goldReward: 400, diamondReward: 20 }
     ];
 
     let currentStage = null;
@@ -997,246 +945,15 @@
     let isBattleActive = false, isBattlePaused = false;
     let comboMoveList = [], currentComboIndex = 0, lastAttackTimestamp = 0, hasAskedCameraConsent = false;
 
-    // =========================================================================
-    // 🚶 實機校準版防手搖計步引擎 (PrecisionStepEngine v2.1)
-    // =========================================================================
-    class PrecisionStepEngine {
-      constructor({ onStepConfirmed, onStatusChange } = {}) {
-        this.onStepConfirmed = onStepConfirmed || (() => {});
-        this.onStatusChange = onStatusChange || (() => {});
-
-        this.gravity = { x: 0, y: 0, z: 0 };
-        this.alpha = 0.85;
-        this.isGravityInitialized = false;
-
-        this.prevAcc = 0;
-        this.currAcc = 0;
-        this.isRising = false;
-
-        this.stepBuffer = [];
-        this.intervals = [];
-        this.lastPeakTime = 0;
-        this.freezeUntil = 0;
-        this.currentStatus = 'IDLE';
-        this.isListening = false;
-
-        this.PARAMS = {
-          WALK_MIN_PEAK: 0.65,       // 調降走路波峰門檻 (0.65 m/s²)，拿手上/放口袋輕步走皆可偵測
-          RUN_THRESHOLD: 3.8,        // 跑步模式切換門檻 (m/s²)
-          MAX_HUMAN_PEAK: 20.0,      // 超過此值視為暴力甩機作弊
-          MIN_STEP_MS: 250,          // 最小步間隔 (250ms = 每秒4步，擋掉所有快速手搖)
-          MAX_STEP_MS: 1600,         // 最大步間隔 (放寬至 1.6 秒，慢走也不會斷掉)
-          MAX_SHAKE_ROTATION: 320,   // 絕對角速度上限 (deg/s)：僅攔截手腕猛力翻轉甩動
-          CONFIRM_STEPS: 5,          // 連續走 5 步即確認啟動並補發步數
-          MAX_CV: 0.35               // 步頻變異係數上限
-        };
-
-        this.handleMotion = this.handleMotion.bind(this);
-      }
-
-      setStatus(newStatus, detail = '') {
-        this.currentStatus = newStatus;
-        this.onStatusChange(newStatus, detail);
-      }
-
-      async start() {
-        if (typeof DeviceMotionEvent === 'undefined') {
-          this.setStatus('UNSUPPORTED', '此裝置不支援動態感測器');
-          return false;
-        }
-
-        if (typeof DeviceMotionEvent.requestPermission === 'function') {
-          try {
-            const res = await DeviceMotionEvent.requestPermission();
-            if (res !== 'granted') {
-              this.setStatus('DENIED', '需要允許動作與方向感測器權限');
-              alert("需要允許動作感應權限才能自動計步！");
-              return false;
-            }
-          } catch (e) {
-            this.setStatus('ERROR', '請點擊按鈕開啟感應');
-            return false;
-          }
-        }
-
-        if (!this.isListening) {
-          window.addEventListener('devicemotion', this.handleMotion, { passive: true });
-          this.isListening = true;
-        }
-        this.setStatus('IDLE', '計步感應中 (連續走 5 步開始累加)');
-        return true;
-      }
-
-      resetState(status = 'IDLE', detail = '', freezeMs = 0) {
-        this.stepBuffer = [];
-        this.intervals = [];
-        this.isRising = false;
-        if (freezeMs > 0) {
-          this.freezeUntil = Date.now() + freezeMs;
-        }
-        this.setStatus(status, detail);
-      }
-
-      getLinearAcceleration(event) {
-        const acc = event.acceleration;
-        if (acc && acc.x !== null && (Math.abs(acc.x) > 0.01 || Math.abs(acc.y) > 0.01 || Math.abs(acc.z) > 0.01)) {
-          return Math.sqrt(acc.x ** 2 + acc.y ** 2 + acc.z ** 2);
-        }
-
-        const accG = event.accelerationIncludingGravity;
-        if (!accG || accG.x === null) return 0;
-
-        if (!this.isGravityInitialized) {
-          this.gravity = { x: accG.x, y: accG.y, z: accG.z };
-          this.isGravityInitialized = true;
-          return 0;
-        }
-
-        this.gravity.x = this.alpha * this.gravity.x + (1 - this.alpha) * accG.x;
-        this.gravity.y = this.alpha * this.gravity.y + (1 - this.alpha) * accG.y;
-        this.gravity.z = this.alpha * this.gravity.z + (1 - this.alpha) * accG.z;
-
-        const lx = accG.x - this.gravity.x;
-        const ly = accG.y - this.gravity.y;
-        const lz = accG.z - this.gravity.z;
-        return Math.sqrt(lx ** 2 + ly ** 2 + lz ** 2);
-      }
-
-      getNormalizedRotation(event) {
-        const rot = event.rotationRate;
-        if (!rot || rot.alpha === null) return 0;
-        let mag = Math.sqrt((rot.alpha || 0) ** 2 + (rot.beta || 0) ** 2 + (rot.gamma || 0) ** 2);
-        if (mag > 0 && mag < 12 && Math.abs(rot.alpha) < 6.3) {
-          mag = mag * (180 / Math.PI);
-        }
-        return mag;
-      }
-
-      getIntervalCV() {
-        const n = this.intervals.length;
-        if (n < 4) return 0;
-        const mean = this.intervals.reduce((sum, v) => sum + v, 0) / n;
-        const variance = this.intervals.reduce((sum, v) => sum + (v - mean) ** 2, 0) / n;
-        return Math.sqrt(variance) / mean;
-      }
-
-      handleMotion(event) {
-        const now = Date.now();
-
-        if (now < this.freezeUntil) return;
-        if (this.currentStatus === 'CHEAT_LOCKED') {
-          this.setStatus('IDLE', '已恢復偵測，請正常步行');
-        }
-
-        const linearAcc = this.getLinearAcceleration(event);
-
-        if (linearAcc > this.PARAMS.MAX_HUMAN_PEAK) {
-          this.resetState('CHEAT_LOCKED', '⚠️ 偵測到劇烈甩動，已暫停計步', 2000);
-          return;
-        }
-
-        const isLocalPeak = this.isRising && (linearAcc < this.currAcc) && (this.currAcc >= this.PARAMS.WALK_MIN_PEAK);
-        this.isRising = linearAcc > this.currAcc;
-        const peakValue = this.currAcc;
-        this.prevAcc = this.currAcc;
-        this.currAcc = linearAcc;
-
-        if (!isLocalPeak) {
-          if (this.stepBuffer.length > 0 && (now - this.lastPeakTime > this.PARAMS.MAX_STEP_MS)) {
-            this.resetState('IDLE', '計步感應中 (連續走 5 步開始累加)');
-          }
-          return;
-        }
-
-        const rotSpeed = this.getNormalizedRotation(event);
-        if (rotSpeed > this.PARAMS.MAX_SHAKE_ROTATION) {
-          this.resetState('CHEAT_LOCKED', '⚠️ 偵測到手腕劇烈翻轉，請正常步行', 1500);
-          return;
-        }
-
-        const dt = now - this.lastPeakTime;
-
-        if (this.lastPeakTime !== 0 && dt < this.PARAMS.MIN_STEP_MS) {
-          this.resetState('CHEAT_LOCKED', '⚠️ 晃動頻率過快，判定為手搖作弊', 1500);
-          return;
-        }
-
-        if (this.lastPeakTime !== 0 && dt <= this.PARAMS.MAX_STEP_MS) {
-          this.intervals.push(dt);
-          if (this.intervals.length > 8) this.intervals.shift();
-        } else {
-          this.stepBuffer = [];
-          this.intervals = [];
-        }
-
-        this.lastPeakTime = now;
-        this.stepBuffer.push(now);
-
-        if (this.intervals.length >= 4) {
-          const cv = this.getIntervalCV();
-          if (cv > this.PARAMS.MAX_CV) {
-            this.resetState('CHEAT_LOCKED', '⚠️ 步伐節奏不規律，已重置計步', 1200);
-            return;
-          }
-        }
-
-        const modeLabel = peakValue >= this.PARAMS.RUN_THRESHOLD ? '🏃 跑步模式' : '🚶 步行模式';
-        const bufferedCount = this.stepBuffer.length;
-
-        if (bufferedCount < this.PARAMS.CONFIRM_STEPS) {
-          this.setStatus('VERIFYING', `步態確認中 (${bufferedCount}/${this.PARAMS.CONFIRM_STEPS})...`);
-        } else if (bufferedCount === this.PARAMS.CONFIRM_STEPS) {
-          this.setStatus('ACTIVE', `${modeLabel} · 計步中`);
-          this.onStepConfirmed(this.PARAMS.CONFIRM_STEPS);
-        } else {
-          this.setStatus('ACTIVE', `${modeLabel} · 計步中`);
-          this.onStepConfirmed(1);
-        }
-      }
-    }
-
-    const stepEngine = new PrecisionStepEngine({
-      onStepConfirmed: (addedSteps) => {
-        playerData.dailySteps = (playerData.dailySteps || 0) + addedSteps;
-        updateUI();
-        if (playerData.dailySteps % 10 === 0 && currentUser) {
-          updateDoc(doc(db, "players", currentUser.uid), { dailySteps: playerData.dailySteps });
-        }
-      },
-      onStatusChange: (status, message) => {
-        const statusEl = document.getElementById("step-engine-status");
-        if (!statusEl) return;
-        statusEl.textContent = message;
-        if (status === 'CHEAT_LOCKED') {
-          statusEl.style.color = '#ff5252';
-        } else if (status === 'ACTIVE') {
-          statusEl.style.color = '#00e676';
-        } else if (status === 'VERIFYING') {
-          statusEl.style.color = '#ffea00';
-        } else {
-          statusEl.style.color = '#84ffff';
-        }
-      }
-    });
-
-    window.enableStepSensor = async function() {
-      const ok = await stepEngine.start();
-      if (ok) {
-        const btn = document.getElementById("btn-step-sensor");
-        if (btn) {
-          btn.textContent = "📱 防作弊計步中";
-          btn.style.background = "rgba(0, 230, 118, 0.2)";
-          btn.style.borderColor = "#00e676";
-          btn.style.color = "#00e676";
-        }
-      }
-    };
-
     const exerciseVisuals = {
       squat: { name: "深蹲", svg: `<svg viewBox="0 0 60 60" width="36" height="36"><circle cx="30" cy="12" r="6" fill="#00e676"/><path d="M30 18 L26 32 L16 36 L18 48 M26 32 L38 36 L40 48 M30 22 L42 26" stroke="#00e676" stroke-width="4" stroke-linecap="round" fill="none"/></svg>` },
       jumping_jack: { name: "開合跳", svg: `<svg viewBox="0 0 60 60" width="36" height="36"><circle cx="30" cy="14" r="6" fill="#ffea00"/><path d="M14 10 L30 22 L46 10 M30 20 L30 36 L16 52 M30 36 L44 52" stroke="#ffea00" stroke-width="4" stroke-linecap="round" fill="none"/></svg>` },
       high_knees: { name: "高抬腿", svg: `<svg viewBox="0 0 60 60" width="36" height="36"><circle cx="30" cy="12" r="6" fill="#00e5ff"/><path d="M30 18 L30 34 L22 50 M30 34 L44 28 L44 42 M20 26 L30 20 L40 26" stroke="#00e5ff" stroke-width="4" stroke-linecap="round" fill="none"/></svg>` }
     };
+
+    function isPremiumRarity(rarity) {
+      return rarity === 'epic' || rarity === 'legendary';
+    }
 
     function createEquipVisuals(type, style, c1, c2, c3, rarity) {
       const glowBg = rarity === 'legendary' ? `rgba(255,171,0,0.28)` : (rarity === 'epic' ? `rgba(213,0,249,0.22)` : (rarity === 'rare' ? `rgba(0,176,255,0.2)` : `rgba(176,190,197,0.12)`));
@@ -1303,56 +1020,57 @@
       };
     }
 
+    // 欄位格式：[id, type, typeLabel, rarity, rarityName, bonus, goldPrice, diamondPrice, requiredShards, style, c1, c2, c3]
     const rawEquipConfigs = [
-      ["新手木棒", "weapon", "武器", "common", "一般", 5, 0, 5, "club", "#8d6e63", "#4e342e", "#cfd8dc"],
-      ["獵人雙刃", "weapon", "武器", "common", "一般", 8, 180, 5, "dagger", "#b0bec5", "#455a64", "#8d6e63"],
-      ["皮質頭盔", "head", "頭盔", "common", "一般", 10, 400, 5, "band", "#8d6e63", "#4e342e", "#d7ccc8"],
-      ["斥候面罩", "head", "頭盔", "common", "一般", 12, 450, 5, "band", "#37474f", "#263238", "#00e676"],
-      ["布衣", "chest", "胸甲", "common", "一般", 6, 300, 5, "tunic", "#607d8b", "#37474f", "#b0bec5"],
-      ["輕風胸甲", "chest", "胸甲", "common", "一般", 15, 500, 5, "tunic", "#00897b", "#004d40", "#64ffda"],
-      ["布鞋", "shoes", "鞋子", "common", "一般", 4, 250, 5, "boot", "#78909c", "#37474f", "#cfd8dc"],
-      ["荒野皮靴", "shoes", "鞋子", "common", "一般", 9, 380, 5, "boot", "#6d4c41", "#3e2723", "#ffab00"],
+      ["新手木棒", "weapon", "武器", "common", "一般", 5, 0, 0, 5, "club", "#8d6e63", "#4e342e", "#cfd8dc"],
+      ["獵人雙刃", "weapon", "武器", "common", "一般", 8, 800, 0, 5, "dagger", "#b0bec5", "#455a64", "#8d6e63"],
+      ["皮質頭盔", "head", "頭盔", "common", "一般", 10, 1600, 0, 5, "band", "#8d6e63", "#4e342e", "#d7ccc8"],
+      ["斥候面罩", "head", "頭盔", "common", "一般", 12, 1800, 0, 5, "band", "#37474f", "#263238", "#00e676"],
+      ["布衣", "chest", "胸甲", "common", "一般", 6, 1200, 0, 5, "tunic", "#607d8b", "#37474f", "#b0bec5"],
+      ["輕風胸甲", "chest", "胸甲", "common", "一般", 15, 2200, 0, 5, "tunic", "#00897b", "#004d40", "#64ffda"],
+      ["布鞋", "shoes", "鞋子", "common", "一般", 4, 1000, 0, 5, "boot", "#78909c", "#37474f", "#cfd8dc"],
+      ["荒野皮靴", "shoes", "鞋子", "common", "一般", 9, 1500, 0, 5, "boot", "#6d4c41", "#3e2723", "#ffab00"],
 
-      ["精鋼戰劍", "weapon", "武器", "rare", "精良", 35, 2000, 10, "sword", "#e0f7fa", "#00b0ff", "#ffd700"],
-      ["寒霜長槍", "weapon", "武器", "rare", "精良", 45, 2600, 10, "spear", "#84ffff", "#0091ea", "#00e5ff"],
-      ["鐵製頭盔", "head", "頭盔", "rare", "精良", 38, 2400, 10, "knight", "#b0bec5", "#37474f", "#ff1744"],
-      ["蒼狼戰盔", "head", "頭盔", "rare", "精良", 46, 2800, 10, "wolf", "#546e7a", "#00b0ff", "#00e5ff"],
-      ["重裝板甲", "chest", "胸甲", "rare", "精良", 55, 3000, 10, "plate", "#ffd54f", "#f57f17", "#ff3d00"],
-      ["秘銀鎖子甲", "chest", "胸甲", "rare", "精良", 62, 3400, 10, "plate", "#80d8ff", "#0277bd", "#00e5ff"],
-      ["疾風之靴", "shoes", "鞋子", "rare", "精良", 30, 1600, 10, "winged", "#00e676", "#00695c", "#ffea00"],
-      ["鋼鐵戰靴", "shoes", "鞋子", "rare", "精良", 40, 2100, 10, "boot", "#90a4ae", "#263238", "#00b0ff"],
+      ["精鋼戰劍", "weapon", "武器", "rare", "精良", 35, 5500, 0, 10, "sword", "#e0f7fa", "#00b0ff", "#ffd700"],
+      ["寒霜長槍", "weapon", "武器", "rare", "精良", 45, 7200, 0, 10, "spear", "#84ffff", "#0091ea", "#00e5ff"],
+      ["鐵製頭盔", "head", "頭盔", "rare", "精良", 38, 6500, 0, 10, "knight", "#b0bec5", "#37474f", "#ff1744"],
+      ["蒼狼戰盔", "head", "頭盔", "rare", "精良", 46, 7800, 0, 10, "wolf", "#546e7a", "#00b0ff", "#00e5ff"],
+      ["重裝板甲", "chest", "胸甲", "rare", "精良", 55, 8500, 0, 10, "plate", "#ffd54f", "#f57f17", "#ff3d00"],
+      ["秘銀鎖子甲", "chest", "胸甲", "rare", "精良", 62, 9500, 0, 10, "plate", "#80d8ff", "#0277bd", "#00e5ff"],
+      ["疾風之靴", "shoes", "鞋子", "rare", "精良", 30, 4500, 0, 10, "winged", "#00e676", "#00695c", "#ffea00"],
+      ["鋼鐵戰靴", "shoes", "鞋子", "rare", "精良", 40, 6000, 0, 10, "boot", "#90a4ae", "#263238", "#00b0ff"],
 
-      ["烈焰巨斧", "weapon", "武器", "epic", "史詩", 90, 12000, 20, "axe", "#ff1744", "#b71c1c", "#ffea00"],
-      ["暗影死神雙刃", "weapon", "武器", "epic", "史詩", 115, 15000, 20, "twinblade", "#d500f9", "#4a148c", "#00e5ff"],
-      ["聖騎士重盔", "head", "頭盔", "epic", "史詩", 85, 10000, 20, "winged", "#ffd700", "#ff6f00", "#ff1744"],
-      ["深淵魔龍鎧", "chest", "胸甲", "epic", "史詩", 120, 16000, 20, "dragon", "#311b92", "#d500f9", "#ff1744"],
-      ["雷霆瞬步靴", "shoes", "鞋子", "epic", "史詩", 80, 9500, 20, "winged", "#651fff", "#d500f9", "#00e5ff"],
+      ["烈焰巨斧", "weapon", "武器", "epic", "史詩", 90, 0, 380, 25, "axe", "#ff1744", "#b71c1c", "#ffea00"],
+      ["暗影死神雙刃", "weapon", "武器", "epic", "史詩", 115, 0, 420, 25, "twinblade", "#d500f9", "#4a148c", "#00e5ff"],
+      ["聖騎士重盔", "head", "頭盔", "epic", "史詩", 85, 0, 350, 25, "winged", "#ffd700", "#ff6f00", "#ff1744"],
+      ["深淵魔龍鎧", "chest", "胸甲", "epic", "史詩", 120, 0, 450, 25, "dragon", "#311b92", "#d500f9", "#ff1744"],
+      ["雷霆瞬步靴", "shoes", "鞋子", "epic", "史詩", 80, 0, 320, 25, "winged", "#651fff", "#d500f9", "#00e5ff"],
 
-      ["泰坦神聖之劍", "weapon", "武器", "legendary", "傳說", 220, 55000, 40, "holysword", "#fff9c4", "#ffab00", "#00e5ff"],
-      ["永恆星冕神盔", "head", "頭盔", "legendary", "傳說", 180, 45000, 40, "winged", "#fff9c4", "#ffab00", "#00e5ff"],
-      ["不朽泰坦神鎧", "chest", "胸甲", "legendary", "傳說", 240, 60000, 40, "dragon", "#ffd700", "#e65100", "#00e5ff"],
-      ["虛空神行戰靴", "shoes", "鞋子", "legendary", "傳說", 160, 42000, 40, "winged", "#ffd700", "#ff6d00", "#00e5ff"]
+      ["泰坦神聖之劍", "weapon", "武器", "legendary", "傳說", 220, 0, 1100, 50, "holysword", "#fff9c4", "#ffab00", "#00e5ff"],
+      ["永恆星冕神盔", "head", "頭盔", "legendary", "傳說", 180, 0, 950, 50, "winged", "#fff9c4", "#ffab00", "#00e5ff"],
+      ["不朽泰坦神鎧", "chest", "胸甲", "legendary", "傳說", 240, 0, 1200, 50, "dragon", "#ffd700", "#e65100", "#00e5ff"],
+      ["虛空神行戰靴", "shoes", "鞋子", "legendary", "傳說", 160, 0, 850, 50, "winged", "#ffd700", "#ff6d00", "#00e5ff"]
     ];
 
-    const shopItems = rawEquipConfigs.map(([id, type, typeLabel, rarity, rarityName, bonus, price, requiredShards, style, c1, c2, c3]) => {
+    const shopItems = rawEquipConfigs.map(([id, type, typeLabel, rarity, rarityName, bonus, price, diamondPrice, requiredShards, style, c1, c2, c3]) => {
       const vis = createEquipVisuals(type, style, c1, c2, c3, rarity);
-      return { id, type, typeLabel, rarity, rarityName, bonus, price, requiredShards, svg: vis.svg, iconSvg: vis.iconSvg };
+      return { id, type, typeLabel, rarity, rarityName, bonus, price, diamondPrice, requiredShards, svg: vis.svg, iconSvg: vis.iconSvg };
     });
 
     const petItems = [
-      { id: "凶暴綠林狼", rarity: "common", rarityName: "一般", bonusAtk: 10, price: 400, requiredShards: 5, desc: "眼神銳利的綠林凶狼",
+      { id: "凶暴綠林狼", rarity: "common", rarityName: "一般", bonusAtk: 10, price: 1800, diamondPrice: 0, requiredShards: 5, desc: "眼神銳利的綠林凶狼",
         iconSvg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="rgba(0,230,118,0.12)"/><polygon points="22,42 18,14 40,30" fill="#2e7d32" stroke="#00e676" stroke-width="2"/><polygon points="78,42 82,14 60,30" fill="#2e7d32" stroke="#00e676" stroke-width="2"/><polygon points="50,24 20,44 30,78 50,88 70,78 80,44" fill="#1b5e20" stroke="#00e676" stroke-width="2.5"/><polygon points="30,48 45,56 34,60" fill="#ffea00"/><polygon points="70,48 55,56 66,60" fill="#ffea00"/></svg>` },
-      { id: "暗影毒蛛", rarity: "common", rarityName: "一般", bonusAtk: 15, price: 500, requiredShards: 5, desc: "吐出劇毒絲線的暗影巨蛛",
+      { id: "暗影毒蛛", rarity: "common", rarityName: "一般", bonusAtk: 15, price: 2400, diamondPrice: 0, requiredShards: 5, desc: "吐出劇毒絲線的暗影巨蛛",
         iconSvg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="rgba(170,0,255,0.15)"/><path d="M12,30 L35,48 L10,55 M88,30 L65,48 L90,55" stroke="#aa00ff" stroke-width="4" fill="none"/><ellipse cx="50" cy="54" rx="22" ry="26" fill="#210b36" stroke="#d500f9" stroke-width="2.5"/><circle cx="40" cy="46" r="4.5" fill="#ff1744"/><circle cx="60" cy="46" r="4.5" fill="#ff1744"/></svg>` },
-      { id: "地獄烈焰獸", rarity: "rare", rarityName: "精良", bonusAtk: 40, price: 3000, requiredShards: 10, desc: "雙眼燃燒怒火的狂暴烈焰獸",
+      { id: "地獄烈焰獸", rarity: "rare", rarityName: "精良", bonusAtk: 40, price: 7500, diamondPrice: 0, requiredShards: 10, desc: "雙眼燃燒怒火的狂暴烈焰獸",
         iconSvg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="rgba(255,82,82,0.2)"/><path d="M22,45 Q30,8 50,20 Q70,8 78,45 Q90,65 50,88 Q10,65 22,45 Z" fill="#b71c1c" stroke="#ffab00" stroke-width="2.5"/><polygon points="28,46 45,54 32,60" fill="#ffea00"/><polygon points="72,46 55,54 68,60" fill="#ffea00"/></svg>` },
-      { id: "雷霆霸王鷹", rarity: "rare", rarityName: "精良", bonusAtk: 55, price: 4000, requiredShards: 10, desc: "俯視獵物的凶猛雷霆霸鷹",
+      { id: "雷霆霸王鷹", rarity: "rare", rarityName: "精良", bonusAtk: 55, price: 10500, diamondPrice: 0, requiredShards: 10, desc: "俯視獵物的凶猛雷霆霸鷹",
         iconSvg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="rgba(0,229,255,0.2)"/><polygon points="50,14 22,38 14,26 26,68 50,84 74,68 86,26 78,38" fill="#0d47a1" stroke="#00e5ff" stroke-width="2.5"/><polygon points="30,44 46,52 34,56" fill="#ffea00"/><polygon points="70,44 54,52 66,56" fill="#ffea00"/><polygon points="50,52 40,68 50,86 60,68" fill="#ffd700"/></svg>` },
-      { id: "深淵狂暴巨獸", rarity: "epic", rarityName: "史詩", bonusAtk: 110, price: 18000, requiredShards: 20, desc: "面目猙獰的深淵惡鬼巨獸",
+      { id: "深淵狂暴巨獸", rarity: "epic", rarityName: "史詩", bonusAtk: 110, price: 0, diamondPrice: 480, requiredShards: 25, desc: "面目猙獰的深淵惡鬼巨獸",
         iconSvg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="rgba(213,0,249,0.22)"/><polygon points="50,20 18,40 24,78 50,90 76,78 82,40" fill="#311b92" stroke="#d500f9" stroke-width="3"/><polygon points="26,46 45,55 30,62" fill="#ff1744"/><polygon points="74,46 55,55 70,62" fill="#ff1744"/><polygon points="32,76 38,62 45,76" fill="#fff"/><polygon points="68,76 62,62 55,76" fill="#fff"/></svg>` },
-      { id: "寒冰霜牙虎", rarity: "epic", rarityName: "史詩", bonusAtk: 140, price: 22000, requiredShards: 20, desc: "森冷獠牙霜牙巨虎",
+      { id: "寒冰霜牙虎", rarity: "epic", rarityName: "史詩", bonusAtk: 140, price: 0, diamondPrice: 550, requiredShards: 30, desc: "森冷獠牙霜牙巨虎",
         iconSvg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="rgba(0,229,255,0.25)"/><polygon points="50,18 20,36 24,72 50,86 76,72 80,36" fill="#006064" stroke="#84ffff" stroke-width="3"/><polygon points="28,44 44,52 32,58" fill="#00e5ff"/><polygon points="72,44 56,52 68,58" fill="#00e5ff"/><polygon points="32,68 38,92 46,70" fill="#e0f7fa"/><polygon points="68,68 62,92 54,70" fill="#e0f7fa"/></svg>` },
-      { id: "毀滅魔龍獸", rarity: "legendary", rarityName: "傳說", bonusAtk: 300, price: 80000, requiredShards: 40, desc: "傳說中帶來毀滅的凶狠魔龍",
+      { id: "毀滅魔龍獸", rarity: "legendary", rarityName: "傳說", bonusAtk: 300, price: 0, diamondPrice: 1500, requiredShards: 60, desc: "傳說中帶來毀滅的凶狠魔龍",
         iconSvg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="rgba(255,23,68,0.28)"/><path d="M28,28 Q6,4 36,16 M72,28 Q94,4 64,16" fill="#ff1744" stroke="#ffea00" stroke-width="2"/><polygon points="50,16 18,38 26,76 50,90 74,76 82,38" fill="#250c40" stroke="#ffab00" stroke-width="2.5"/><polygon points="26,44 45,52 30,58" fill="#ffea00"/><polygon points="74,44 55,52 70,58" fill="#ffea00"/></svg>` }
     ];
 
@@ -1386,12 +1104,20 @@
       42000, 49000, 58000, 68000, 98000
     ];
 
+    // 關卡基礎首通獎勵設計：
+    // - 僅限首次通關發放
+    // - 魔王關 (每5關) 享有 2倍獎勵 (bossMult = 2)
+    // - 一次就通關 (stageAttempts[id] === 1) 再享 2倍獎勵 (oneTryMult = 2)，最高可達 4倍！
     const stagesData = [];
     for (let i = 1; i <= 20; i++) {
       const isBoss = i % 5 === 0;
       const chapter = Math.floor((i - 1) / 5);
       const moves = isBoss ? ["squat", "jumping_jack", "high_knees"] : (i % 2 === 0 ? ["squat", "jumping_jack"] : ["squat", "high_knees"]);
       const mInfo = uniqueMonsters20[i - 1];
+
+      const baseGold = 120 * i;
+      const baseExp = 150 * i;
+      const baseDiamonds = 10 + chapter * 5; // 第1~4關基礎10💎、5~9關15💎、10~14關20💎、15~19關25💎、20關30💎
 
       stagesData.push({
         id: i,
@@ -1401,10 +1127,9 @@
         hp: stageHpCurve[i - 1],
         moves: moves,
         desc: moves.map(m => exerciseVisuals[m].name).join(" ➔ "),
-        firstGold: isBoss ? 400 * (chapter + 1) + 600 : 80 * i,
-        firstExp: isBoss ? 800 * (chapter + 1) + 1200 : 150 * i,
-        repeatGold: Math.floor((80 * i) * 0.3),
-        repeatExp: Math.floor((150 * i) * 0.3),
+        baseGold: baseGold,
+        baseExp: baseExp,
+        baseDiamonds: baseDiamonds,
         isBoss: isBoss
       });
     }
@@ -1423,7 +1148,7 @@
 
       if (tabName === 'home') updateUI();
       if (tabName === 'stages') renderQuestMap();
-      if (tabName === 'shop') renderShop();
+      if (tabName === 'shop') { renderShop(); renderPetsShop(); }
       if (tabName === 'equip') { renderInventory(); renderShardsBag(); }
       if (tabName === 'rank') { loadLeaderboard(); renderFriends(); }
     };
@@ -1434,6 +1159,7 @@
         document.querySelector('.shop-tab-btn:nth-child(1)').classList.add('active');
         document.getElementById('shop-equipment-section').style.display = 'block';
         document.getElementById('shop-pets-section').style.display = 'none';
+        renderShop();
       } else {
         document.querySelector('.shop-tab-btn:nth-child(2)').classList.add('active');
         document.getElementById('shop-equipment-section').style.display = 'none';
@@ -1484,11 +1210,11 @@
           await setDoc(playerRef, {
             name: user.displayName || "勇者",
             email: user.email,
-            level: 1, exp: 0, maxExp: 100, baseAtk: 10, totalSquats: 0, gold: 500,
+            level: 1, exp: 0, maxExp: 100, baseAtk: 10, totalSquats: 0, gold: 500, diamonds: 0,
             inventory: ["新手木棒"],
             equipped: { weapon: "新手木棒", head: "無", chest: "無", shoes: "無" },
-            pets: [], equippedPet: null, clearedStages: [], shards: {}, friends: [],
-            lastCheckin: "", dailyDate: today, dailyMoves: 0, dailyStages: 0, dailySteps: 0, claimedTasks: []
+            pets: [], equippedPet: null, clearedStages: [], stageAttempts: {}, shards: {}, friends: [],
+            lastCheckin: "", dailyDate: today, dailyMoves: 0, dailyStages: 0, claimedTasks: []
           });
         }
         const rawData = (await getDoc(playerRef)).data() || {};
@@ -1500,11 +1226,10 @@
         const isSameDay = rawData.dailyDate === today;
         const dailyMoves = isSameDay ? Number(rawData.dailyMoves || 0) : 0;
         const dailyStages = isSameDay ? Number(rawData.dailyStages || 0) : 0;
-        const dailySteps = isSameDay ? Number(rawData.dailySteps || 0) : 0;
         const claimedTasks = isSameDay && Array.isArray(rawData.claimedTasks) ? rawData.claimedTasks : [];
 
         if (!isSameDay) {
-          await updateDoc(playerRef, { dailyDate: today, dailyMoves: 0, dailyStages: 0, dailySteps: 0, claimedTasks: [] });
+          await updateDoc(playerRef, { dailyDate: today, dailyMoves: 0, dailyStages: 0, claimedTasks: [] });
         }
 
         playerData = {
@@ -1514,28 +1239,24 @@
           baseAtk: Number(rawData.baseAtk ?? rawData.atk ?? 10),
           totalSquats: Number(rawData.totalSquats || 0),
           gold: Number(rawData.gold ?? 500),
+          diamonds: Number(rawData.diamonds ?? 0),
           inventory: Array.isArray(rawData.inventory) ? rawData.inventory : ["新手木棒"],
           equipped: eqObj,
           pets: Array.isArray(rawData.pets) ? rawData.pets : [],
           equippedPet: rawData.equippedPet || null,
           clearedStages: Array.isArray(rawData.clearedStages) ? rawData.clearedStages : [],
+          stageAttempts: rawData.stageAttempts && typeof rawData.stageAttempts === 'object' ? rawData.stageAttempts : {},
           shards: rawData.shards || {},
           friends: Array.isArray(rawData.friends) ? rawData.friends : [],
           lastCheckin: rawData.lastCheckin || "",
           dailyDate: today,
           dailyMoves: dailyMoves,
           dailyStages: dailyStages,
-          dailySteps: dailySteps,
           claimedTasks: claimedTasks
         };
         updateUI();
         renderQuestMap();
         renderInventory();
-
-        // 若為 Android 或支援免權限直接監聽感測器，自動開啟防手搖計步
-        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
-          window.enableStepSensor();
-        }
 
         if (!hasAskedCameraConsent) {
           hasAskedCameraConsent = true;
@@ -1564,20 +1285,23 @@
       document.getElementById("camera-consent-modal").style.display = "none";
     };
 
+    // 每日簽到僅發放金幣（高難度任務才給鑽石）
     window.claimDailyCheckin = async function() {
       const today = new Date().toISOString().slice(0, 10);
       if (playerData.lastCheckin === today) return alert("今日已經簽到過了，請明天再來！");
       playerData.lastCheckin = today;
-      playerData.gold += 150;
-      await updateDoc(doc(db, "players", currentUser.uid), { gold: playerData.gold, lastCheckin: today });
-      alert("📅 簽到成功！獲得 +150 金幣！");
+      playerData.gold += 200;
+      await updateDoc(doc(db, "players", currentUser.uid), {
+        gold: playerData.gold,
+        lastCheckin: today
+      });
+      alert("📅 簽到成功！獲得 +200 金幣！");
       updateUI();
     };
 
     function renderDailyTasks() {
-      const walkMeters = Math.floor((playerData.dailySteps || 0) * STEP_LENGTH_METERS);
       const summaryEl = document.getElementById("daily-moves-summary");
-      if (summaryEl) summaryEl.textContent = `今日動作：${playerData.dailyMoves || 0}下 | 行走：${walkMeters}m`;
+      if (summaryEl) summaryEl.textContent = `今日動作：${playerData.dailyMoves || 0} 下`;
 
       const container = document.getElementById("daily-tasks-container");
       if (!container) return;
@@ -1594,12 +1318,12 @@
           : (isCompleted ? `<button class="task-btn-ready" onclick="claimTask('${quest.id}')">🎁 領取</button>` : `<button class="task-btn-locked" disabled>未達成 (${currentProg}/${quest.target}${u})</button>`);
 
         return `
-          <div class="task-row">
+          <div class="task-row ${quest.isHard ? 'hard-task' : ''}">
             <div class="task-info">
-              <div style="font-weight: bold; color: ${isCompleted ? '#fff' : '#d0d0e0'};">${quest.title}</div>
-              <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">${quest.rewardText}</div>
+              <div style="font-weight: bold; color: ${quest.isHard ? '#80d8ff' : (isCompleted ? '#fff' : '#d0d0e0')};">${quest.title}</div>
+              <div style="font-size: 10px; color: ${quest.isHard ? '#ffea00' : 'var(--text-muted)'}; margin-top: 2px;">${quest.rewardText}</div>
               <div class="task-progress-bg">
-                <div class="task-progress-fill" style="width: ${percent}%; background: ${isCompleted ? 'var(--accent-green)' : 'linear-gradient(90deg, #2979ff, #00e5ff)'};"></div>
+                <div class="task-progress-fill" style="width: ${percent}%; background: ${isCompleted ? 'var(--accent-green)' : (quest.isHard ? 'linear-gradient(90deg, #00e5ff, #d500f9)' : 'linear-gradient(90deg, #2979ff, #00e5ff)')};"></div>
               </div>
             </div>
             ${btnHtml}
@@ -1608,6 +1332,7 @@
       }).join('');
     }
 
+    // 領取每日懸賞任務（僅最難的第 3 項發放鑽石，且不發放碎片）
     window.claimTask = async function(questId) {
       const quest = dailyQuestsConfig.find(q => q.id === questId);
       if (!quest) return;
@@ -1616,14 +1341,20 @@
 
       playerData.claimedTasks.push(questId);
       playerData.gold += quest.goldReward;
-      playerData.shards[quest.shardItem] = (playerData.shards[quest.shardItem] || 0) + quest.shardCount;
+      const gainedDiamonds = quest.diamondReward || 0;
+      if (gainedDiamonds > 0) {
+        playerData.diamonds = (playerData.diamonds || 0) + gainedDiamonds;
+      }
 
       if (currentUser) {
         await updateDoc(doc(db, "players", currentUser.uid), {
-          gold: playerData.gold, shards: playerData.shards, claimedTasks: playerData.claimedTasks
+          gold: playerData.gold,
+          diamonds: playerData.diamonds,
+          claimedTasks: playerData.claimedTasks
         });
       }
-      alert(`🎯 任務完成！獲得 +${quest.goldReward} 金幣 & 【${quest.shardItem}】碎片 x${quest.shardCount}！`);
+      const diamondText = gainedDiamonds > 0 ? ` & +${gainedDiamonds} 💎 鑽石` : "";
+      alert(`🎯 任務完成！獲得 +${quest.goldReward} 金幣${diamondText}！`);
       updateUI();
     };
 
@@ -1644,15 +1375,12 @@
 
     function updateUI() {
       const atk = getCalculatedAtk();
-      const steps = playerData.dailySteps || 0;
-      const walkMeters = Math.floor(steps * STEP_LENGTH_METERS);
 
       document.getElementById("ui-lvl").textContent = playerData.level || 1;
-      document.getElementById("top-gold").textContent = playerData.gold || 0;
+      document.getElementById("top-gold").textContent = (playerData.gold || 0).toLocaleString();
+      document.getElementById("top-diamonds").textContent = (playerData.diamonds || 0).toLocaleString();
       document.getElementById("home-atk").textContent = atk;
       document.getElementById("home-squats").textContent = `${playerData.totalSquats || 0} 次`;
-      document.getElementById("home-daily-steps").textContent = steps.toLocaleString();
-      document.getElementById("home-walk-meters").textContent = walkMeters.toLocaleString();
       document.getElementById("home-exp").textContent = playerData.exp || 0;
       document.getElementById("home-maxexp").textContent = playerData.maxExp || 100;
 
@@ -1667,7 +1395,7 @@
           checkinBtn.classList.add("claimed");
           checkinBtn.disabled = true;
         } else {
-          checkinBtn.textContent = "📅 點擊領取今日簽到獎勵 (+150 金幣)";
+          checkinBtn.textContent = "📅 點擊領取今日簽到獎勵 (+200 金幣)";
           checkinBtn.classList.remove("claimed");
           checkinBtn.disabled = false;
         }
@@ -1681,24 +1409,43 @@
       container.innerHTML = stagesData.map((stage, idx) => {
         const isCleared = playerData.clearedStages.includes(stage.id);
         const isUnlocked = idx === 0 || playerData.clearedStages.includes(stagesData[idx - 1].id);
-        
+        const attempts = Number(playerData.stageAttempts?.[stage.id] || 0);
+        const canOneTryDouble = !isCleared && attempts === 0;
+
+        const bossMult = stage.isBoss ? 2 : 1;
+        const previewGold = stage.baseGold * bossMult;
+        const previewDiamonds = stage.baseDiamonds * bossMult;
+
         let statusClass = isCleared ? "cleared" : (isUnlocked ? "unlocked" : "");
-        if(stage.isBoss) statusClass += " boss-node";
-        let statusText = isCleared ? "⭐ 已通關" : (isUnlocked ? "⚔️ 點擊出戰" : "🔒 未解鎖");
+        if (stage.isBoss) statusClass += " boss-node";
+        let statusText = isCleared ? "⭐ 已領首通" : (isUnlocked ? "⚔️ 點擊出戰" : "🔒 未解鎖");
+
+        let badgesHtml = '';
+        if (!isCleared) {
+          if (stage.isBoss) badgesHtml += `<span class="bonus-tag-mini tag-boss2x">👑 魔王關 2倍</span> `;
+          if (canOneTryDouble) badgesHtml += `<span class="bonus-tag-mini tag-onetrial">⚡ 一次通關再2倍</span>`;
+        }
+
+        let rewardRightHtml = isCleared
+          ? `<div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">首通獎勵已領</div>
+             <div style="font-size: 9px; color: var(--accent-green); margin-top: 1px;">可重複鍛鍊</div>`
+          : `<div style="font-size: 10px; color: var(--accent-gold); margin-top: 3px;">首通: +${previewGold}G</div>
+             <div style="font-size: 10px; color: #80d8ff; margin-top: 1px;">💎 +${previewDiamonds}${canOneTryDouble ? ' (首試×2)' : ''}</div>`;
 
         return `
           <div class="quest-node ${statusClass}" onclick="selectStage(${stage.id})">
-            <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
               <div class="monster-svg-avatar">${stage.monsterSvg}</div>
-              <div>
+              <div style="min-width: 0;">
                 <div style="font-weight: 900; font-size: 13px; color:${stage.isBoss?'#ff8a80':'white'}">${stage.name}：${stage.enemy}</div>
-                <div style="font-size: 11px; color: var(--accent-gold); margin-top: 3px;">輪替動作：${stage.desc}</div>
-                <div style="font-size: 10px; color: #b0bec5; margin-top: 2px;">❤️ 魔王血量：<b style="color:#ff5252;">${stage.hp} HP</b> (約需 ${Math.ceil(stage.hp / currentAtk)} 下標準動作)</div>
+                <div style="font-size: 11px; color: var(--accent-gold); margin-top: 2px;">輪替動作：${stage.desc}</div>
+                <div style="font-size: 10px; color: #b0bec5; margin-top: 2px;">❤️ 血量：<b style="color:#ff5252;">${stage.hp} HP</b> (約 ${Math.ceil(stage.hp / currentAtk)} 下)</div>
+                ${badgesHtml ? `<div>${badgesHtml}</div>` : ''}
               </div>
             </div>
-            <div style="text-align: right;">
+            <div style="text-align: right; flex-shrink: 0; margin-left: 6px;">
               <div style="font-size: 11px; font-weight: bold; color: ${isCleared ? 'var(--accent-green)' : (isUnlocked ? 'var(--accent-cyan)' : 'var(--text-muted)')};">${statusText}</div>
-              <div style="font-size: 10px; color: var(--accent-gold); margin-top: 4px;">首通: +${stage.firstGold}G</div>
+              ${rewardRightHtml}
             </div>
           </div>
         `;
@@ -1798,6 +1545,15 @@
         await new Promise(r => setTimeout(r, 800));
       }
       overlay.style.display = "none";
+
+      // 正式開戰時記錄挑戰次數（用於判斷「一次就通關雙倍獎勵」）
+      if (!playerData.clearedStages.includes(currentStage.id)) {
+        playerData.stageAttempts[currentStage.id] = (playerData.stageAttempts[currentStage.id] || 0) + 1;
+        if (currentUser) {
+          updateDoc(doc(db, "players", currentUser.uid), { stageAttempts: playerData.stageAttempts });
+        }
+      }
+
       isBattleActive = true;
     };
 
@@ -1876,47 +1632,74 @@
 
     async function handleStageVictory() {
       const isFirstTime = !playerData.clearedStages.includes(currentStage.id);
-      const rewardGold = isFirstTime ? currentStage.firstGold : currentStage.repeatGold;
-      const rewardExp = isFirstTime ? currentStage.firstExp : currentStage.repeatExp;
-
-      if (isFirstTime) playerData.clearedStages.push(currentStage.id);
-
-      playerData.gold += rewardGold;
-      playerData.exp += rewardExp;
-      playerData.dailyStages = (playerData.dailyStages || 0) + 1;
-
-      while (playerData.exp >= playerData.maxExp) {
-        playerData.exp -= playerData.maxExp;
-        playerData.level++;
-        playerData.maxExp = Math.floor(playerData.maxExp * 1.3);
-        playerData.baseAtk += 5;
-      }
-
-      const allItems = [...shopItems, ...petItems];
-      const dropItem = allItems[Math.floor(Math.random() * allItems.length)];
-      const dropAmount = currentStage.isBoss ? 5 : 2;
-      playerData.shards[dropItem.id] = (playerData.shards[dropItem.id] || 0) + dropAmount;
-
-      if (currentUser) {
-        await updateDoc(doc(db, "players", currentUser.uid), {
-          level: playerData.level, exp: playerData.exp, maxExp: playerData.maxExp, baseAtk: playerData.baseAtk,
-          totalSquats: playerData.totalSquats, dailyMoves: playerData.dailyMoves, dailyStages: playerData.dailyStages,
-          gold: playerData.gold, clearedStages: playerData.clearedStages, shards: playerData.shards
-        });
-      }
-
       const totalRepsDone = sessionSquats;
       sessionSquats = 0;
-      alert(`🎉 擊敗 ${currentStage.enemy}！(共運動 ${totalRepsDone} 下)\n${isFirstTime ? '🌟【首通獎勵】' : '🔄【重複通關獎勵】'}\n金幣 +${rewardGold}G | 經驗 +${rewardExp} EXP\n📦 掉落【${dropItem.id}】碎片 x${dropAmount}！`);
+
+      playerData.dailyStages = (playerData.dailyStages || 0) + 1;
+
+      if (isFirstTime) {
+        playerData.clearedStages.push(currentStage.id);
+
+        const isBoss = currentStage.isBoss;
+        const isOneTry = (playerData.stageAttempts?.[currentStage.id] || 1) === 1;
+        const bossMult = isBoss ? 2 : 1;
+        const oneTryMult = isOneTry ? 2 : 1;
+        const totalMult = bossMult * oneTryMult;
+
+        const rewardGold = currentStage.baseGold * totalMult;
+        const rewardExp = currentStage.baseExp * totalMult;
+        const rewardDiamonds = currentStage.baseDiamonds * totalMult;
+
+        playerData.gold += rewardGold;
+        playerData.diamonds = (playerData.diamonds || 0) + rewardDiamonds;
+        playerData.exp += rewardExp;
+
+        while (playerData.exp >= playerData.maxExp) {
+          playerData.exp -= playerData.maxExp;
+          playerData.level++;
+          playerData.maxExp = Math.floor(playerData.maxExp * 1.3);
+          playerData.baseAtk += 5;
+        }
+
+        if (currentUser) {
+          await updateDoc(doc(db, "players", currentUser.uid), {
+            level: playerData.level, exp: playerData.exp, maxExp: playerData.maxExp, baseAtk: playerData.baseAtk,
+            totalSquats: playerData.totalSquats, dailyMoves: playerData.dailyMoves, dailyStages: playerData.dailyStages,
+            gold: playerData.gold, diamonds: playerData.diamonds, clearedStages: playerData.clearedStages,
+            stageAttempts: playerData.stageAttempts
+          });
+        }
+
+        const bonusNotes = [];
+        if (isBoss) bonusNotes.push("👑 魔王關 2倍獎勵");
+        if (isOneTry) bonusNotes.push("⚡ 一次就通關 2倍獎勵");
+        const bonusLine = bonusNotes.length > 0
+          ? `\n🔥 觸發加成：【${bonusNotes.join(" ＋ ")}】(總計 ${totalMult} 倍！)`
+          : "";
+
+        alert(`🎉 首次擊敗 ${currentStage.enemy}！(共運動 ${totalRepsDone} 下)${bonusLine}\n💰 金幣 +${rewardGold.toLocaleString()}G | 💎 鑽石 +${rewardDiamonds} | ✨ 經驗 +${rewardExp.toLocaleString()} EXP`);
+      } else {
+        // 已通關關卡不再發放首通獎勵，僅保存運動數據
+        if (currentUser) {
+          await updateDoc(doc(db, "players", currentUser.uid), {
+            totalSquats: playerData.totalSquats,
+            dailyMoves: playerData.dailyMoves,
+            dailyStages: playerData.dailyStages
+          });
+        }
+        alert(`🎉 再度擊敗 ${currentStage.enemy}！(共運動 ${totalRepsDone} 下)\nℹ️ 本關首通獎勵已領取過，本次運動次數已計入每日懸賞與全服排行榜！`);
+      }
+
       updateUI();
       leaveBattleAction();
     }
 
+    // 碎片唯一來源：轉蛋抽獎
     window.gachaPull = async function(type, count = 1) {
-      const singleCost = type === 'equipment' ? 300 : 400;
+      const singleCost = type === 'equipment' ? 350 : 450;
       const totalCost = count === 10 ? Math.floor(singleCost * 10 * 0.9) : singleCost;
 
-      if (playerData.gold < totalCost) return alert(`💰 金幣不足！需要 ${totalCost} 金幣。`);
+      if (playerData.gold < totalCost) return alert(`💰 金幣不足！需要 ${totalCost.toLocaleString()} 金幣。`);
       playerData.gold -= totalCost;
 
       const pool = type === 'equipment' ? shopItems : petItems;
@@ -1954,53 +1737,146 @@
       document.getElementById("gacha-reveal-modal").style.display = "none";
     };
 
-    window.synthesizeItem = async function(itemId) {
-      const item = [...shopItems, ...petItems].find(i => i.id === itemId);
+    // 史詩以下（一般／精良）使用金幣直接購買
+    window.buyWithGold = async function(category, itemId) {
+      const isEquip = category === 'equipment';
+      const item = isEquip ? shopItems.find(i => i.id === itemId) : petItems.find(p => p.id === itemId);
       if (!item) return;
-      const req = item.requiredShards || 5;
-      if ((playerData.shards[itemId] || 0) < req) return alert(`碎片不足！需要 ${req} 個碎片。`);
 
-      playerData.shards[itemId] -= req;
-      if (shopItems.some(i => i.id === itemId)) {
-        if (!playerData.inventory.includes(itemId)) playerData.inventory.push(itemId);
-      } else {
-        if (!playerData.pets.includes(itemId)) playerData.pets.push(itemId);
+      if (isPremiumRarity(item.rarity)) {
+        return alert("史詩與傳說品階無法用金幣購買，必須消耗「💎 鑽石 ＋ 🔮 轉蛋碎片」進行兌換！");
       }
 
-      await updateDoc(doc(db, "players", currentUser.uid), { inventory: playerData.inventory, pets: playerData.pets, shards: playerData.shards });
-      alert(`🎉 成功合成【${itemId}】！`);
+      const owned = isEquip ? playerData.inventory.includes(itemId) : playerData.pets.includes(itemId);
+      if (owned) return alert(`您已經擁有【${itemId}】囉！`);
+
+      if ((playerData.gold || 0) < item.price) {
+        return alert(`💰 金幣不足！購買【${itemId}】需要 ${item.price.toLocaleString()} 金幣。`);
+      }
+
+      playerData.gold -= item.price;
+      if (isEquip) {
+        playerData.inventory.push(itemId);
+      } else {
+        playerData.pets.push(itemId);
+      }
+
+      if (currentUser) {
+        await updateDoc(doc(db, "players", currentUser.uid), {
+          gold: playerData.gold,
+          inventory: playerData.inventory,
+          pets: playerData.pets
+        });
+      }
+
+      alert(`🎉 購買成功！消耗 ${item.price.toLocaleString()} 金幣獲得【${itemId}】！`);
+      updateUI();
+      renderShop();
+      renderPetsShop();
+      renderInventory();
+    };
+
+    // 碎片合成（一般/精良純用碎片；史詩/傳說須同時消耗 💎鑽石 + 🔮碎片）
+    window.synthesizeItem = async function(itemId) {
+      const isEquip = shopItems.some(i => i.id === itemId);
+      const item = [...shopItems, ...petItems].find(i => i.id === itemId);
+      if (!item) return;
+
+      const owned = isEquip ? playerData.inventory.includes(itemId) : playerData.pets.includes(itemId);
+      if (owned) return alert(`您已經擁有【${itemId}】，無需重複合成！`);
+
+      const reqShards = item.requiredShards || 5;
+      const curShards = playerData.shards[itemId] || 0;
+      const premium = isPremiumRarity(item.rarity);
+      const reqDiamonds = premium ? (item.diamondPrice || 0) : 0;
+      const curDiamonds = playerData.diamonds || 0;
+
+      if (curShards < reqShards) {
+        return alert(`🔮 碎片不足！兌換【${itemId}】需要 ${reqShards} 個碎片（目前 ${curShards}/${reqShards}），請前往祈願轉蛋所抽取！`);
+      }
+      if (premium && curDiamonds < reqDiamonds) {
+        return alert(`💎 鑽石不足！兌換【${itemId}】需要 ${reqDiamonds.toLocaleString()} 鑽石（目前 ${curDiamonds.toLocaleString()} 💎）。`);
+      }
+
+      playerData.shards[itemId] -= reqShards;
+      if (premium) playerData.diamonds -= reqDiamonds;
+
+      if (isEquip) {
+        playerData.inventory.push(itemId);
+      } else {
+        playerData.pets.push(itemId);
+      }
+
+      if (currentUser) {
+        await updateDoc(doc(db, "players", currentUser.uid), {
+          inventory: playerData.inventory,
+          pets: playerData.pets,
+          shards: playerData.shards,
+          diamonds: playerData.diamonds
+        });
+      }
+
+      const costMsg = premium
+        ? `消耗 💎 ${reqDiamonds.toLocaleString()} 鑽石 ＋ 🔮 ${reqShards} 碎片`
+        : `消耗 🔮 ${reqShards} 碎片`;
+      alert(`🎉 鍛造成功！${costMsg}，獲得【${itemId}】！`);
+      updateUI();
       renderShardsBag();
       renderInventory();
+      renderShop();
+      renderPetsShop();
     };
 
     function renderShardsBag() {
       const container = document.getElementById("shards-container");
       const keys = Object.keys(playerData.shards).filter(k => playerData.shards[k] > 0);
       if (keys.length === 0) {
-        container.innerHTML = `<div class="list-row" style="justify-content:center; color:var(--text-muted); padding:24px;">目前尚無碎片，快去轉蛋所或討伐魔王收集吧！</div>`;
+        container.innerHTML = `<div class="list-row" style="justify-content:center; color:var(--text-muted); padding:24px;">目前尚無碎片，碎片僅能透過「🎰 祈願轉蛋所」抽獎獲得！</div>`;
         return;
       }
       container.innerHTML = keys.map(id => {
         const count = playerData.shards[id];
         const item = [...shopItems, ...petItems].find(i => i.id === id);
-        const req = item ? (item.requiredShards || 5) : 5;
-        const canSynth = count >= req;
+        if (!item) return '';
+        const isEquip = shopItems.some(i => i.id === id);
+        const owned = isEquip ? playerData.inventory.includes(id) : playerData.pets.includes(id);
+        const req = item.requiredShards || 5;
+        const premium = isPremiumRarity(item.rarity);
+        const reqDiamonds = premium ? (item.diamondPrice || 0) : 0;
+        const hasEnoughShards = count >= req;
+        const hasEnoughDiamonds = (playerData.diamonds || 0) >= reqDiamonds;
+        const canSynth = !owned && hasEnoughShards && hasEnoughDiamonds;
         const pct = Math.min(100, (count / req) * 100);
+
+        let actionHtml = '';
+        if (owned) {
+          actionHtml = `<span class="task-btn-claimed" style="padding:6px 10px;">✓ 已擁有</span>`;
+        } else if (canSynth) {
+          actionHtml = `<button onclick="synthesizeItem('${id}')" class="${premium ? 'btn-exchange-premium' : 'task-btn-ready'}" style="width:auto; padding:8px 12px;">${premium ? '💎 兌換鍛造' : '⚡ 免費合成'}</button>`;
+        } else if (premium && hasEnoughShards && !hasEnoughDiamonds) {
+          actionHtml = `<span style="font-size:10px; color:#ff8a80; text-align:right; white-space:nowrap;">差 ${(reqDiamonds - (playerData.diamonds || 0)).toLocaleString()} 💎</span>`;
+        } else {
+          actionHtml = `<span style="font-size:11px; color:var(--text-muted); white-space:nowrap;">收集中</span>`;
+        }
+
         return `
-          <div class="list-row rarity-${item?.rarity || 'common'}" style="border-left: 4px solid;">
-            <div style="display:flex; align-items:center; gap:10px; flex:1;">
+          <div class="list-row rarity-${item.rarity}" style="border-left: 4px solid;">
+            <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
               <div style="width:40px; height:40px; flex-shrink:0;">
-                <svg viewBox="0 0 100 100" width="100%" height="100%">${item?.iconSvg || ''}</svg>
+                <svg viewBox="0 0 100 100" width="100%" height="100%">${item.iconSvg || ''}</svg>
               </div>
-              <div style="flex:1;">
-                <div style="font-weight:bold; font-size:13px;">${id} <span class="badge-${item?.rarity || 'common'}" style="font-size:10px;">[${item?.rarityName || '一般'}]</span></div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:bold; font-size:13px;">${id} <span class="badge-${item.rarity}" style="font-size:10px;">[${item.rarityName}]</span></div>
                 <div class="task-progress-bg" style="margin-top:4px;">
-                  <div class="task-progress-fill" style="width:${pct}%; background:${canSynth ? 'var(--accent-green)' : 'var(--accent-gold)'};"></div>
+                  <div class="task-progress-fill" style="width:${pct}%; background:${hasEnoughShards ? 'var(--accent-green)' : 'var(--accent-gold)'};"></div>
                 </div>
-                <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">碎片進度：<b style="color:var(--accent-gold);">${count}</b> / ${req}</div>
+                <div style="font-size:10px; color:var(--text-muted); margin-top:3px;">
+                  🔮 碎片：<b style="color:var(--accent-gold);">${count}</b> / ${req}
+                  ${premium ? ` ｜ <span style="color:#80d8ff;">💎 需 ${reqDiamonds.toLocaleString()} 鑽石</span>` : ` ｜ <span style="color:var(--accent-green);">免鑽石</span>`}
+                </div>
               </div>
             </div>
-            ${canSynth ? `<button onclick="synthesizeItem('${id}')" class="task-btn-ready">⚡ 鍛造合成</button>` : `<span style="font-size:11px; color:var(--text-muted);">收集中</span>`}
+            ${actionHtml}
           </div>
         `;
       }).join('');
@@ -2010,14 +1886,53 @@
       const filtered = currentShopFilter === 'all' ? shopItems : shopItems.filter(i => i.type === currentShopFilter);
       document.getElementById("shop-items-container").innerHTML = filtered.map(item => {
         const owned = playerData.inventory.includes(item.id);
+        const premium = isPremiumRarity(item.rarity);
+        const curShards = playerData.shards[item.id] || 0;
+        const canExchange = (playerData.diamonds || 0) >= item.diamondPrice && curShards >= item.requiredShards;
+
+        let costHtml = '';
+        let actionHtml = '';
+
+        if (premium) {
+          costHtml = `
+            <div class="cost-pill-row">
+              <div style="color:#80d8ff; font-weight:bold;">💎 ${item.diamondPrice.toLocaleString()} 鑽石</div>
+              <div style="color:var(--accent-gold);">🔮 轉蛋碎片 ${curShards} / ${item.requiredShards}</div>
+            </div>
+          `;
+          if (owned) {
+            actionHtml = `<div class="task-btn-claimed" style="padding:6px;">✓ 已解鎖擁有</div>`;
+          } else if (canExchange) {
+            actionHtml = `<button class="btn-exchange-premium" onclick="synthesizeItem('${item.id}')">⚡ 💎+🔮 立即兌換</button>`;
+          } else {
+            actionHtml = `<button class="btn-exchange-locked" onclick="synthesizeItem('${item.id}')">🔒 需鑽石與轉蛋碎片</button>`;
+          }
+        } else {
+          costHtml = `
+            <div class="cost-pill-row">
+              <div style="color:var(--accent-gold); font-weight:bold;">💰 ${item.price === 0 ? '初始免費' : item.price.toLocaleString() + ' 金幣'}</div>
+              <div style="color:var(--text-muted);">或 🔮 轉蛋碎片 ${curShards} / ${item.requiredShards}</div>
+            </div>
+          `;
+          if (owned) {
+            actionHtml = `<div class="task-btn-claimed" style="padding:6px;">✓ 已解鎖擁有</div>`;
+          } else {
+            actionHtml = `<button class="btn-buy-gold" onclick="buyWithGold('equipment', '${item.id}')">💰 ${item.price.toLocaleString()} 金幣購買</button>`;
+          }
+        }
+
         return `
           <div class="item-card rarity-${item.rarity}">
-            <div style="font-size: 11px; font-weight: bold;" class="badge-${item.rarity}">[${item.rarityName}] ${item.typeLabel}</div>
-            <div class="item-icon-box"><svg viewBox="0 0 100 100">${item.iconSvg}</svg></div>
-            <div style="font-weight: 900; font-size: 13px;">${item.id}</div>
-            <div style="color: var(--accent-green); font-size: 11px; font-weight: bold; margin: 3px 0;">⚔️ 攻擊力 +${item.bonus}</div>
-            <div style="color: var(--accent-gold); font-size: 11px; margin-bottom: 6px;">價值 💰 ${item.price.toLocaleString()} (需 ${item.requiredShards} 碎片)</div>
-            ${owned ? '<div class="task-btn-claimed" style="padding:5px;">✓ 已解鎖擁有</div>' : `<div style="font-size:10px; color:var(--text-muted); background:#111320; padding:5px; border-radius:6px;">透過轉蛋 / 碎片合成解鎖</div>`}
+            <div>
+              <div style="font-size: 11px; font-weight: bold;" class="badge-${item.rarity}">[${item.rarityName}] ${item.typeLabel}</div>
+              <div class="item-icon-box"><svg viewBox="0 0 100 100">${item.iconSvg}</svg></div>
+              <div style="font-weight: 900; font-size: 13px;">${item.id}</div>
+              <div style="color: var(--accent-green); font-size: 11px; font-weight: bold; margin: 3px 0 6px 0;">⚔️ 攻擊力 +${item.bonus}</div>
+            </div>
+            <div>
+              ${costHtml}
+              ${actionHtml}
+            </div>
           </div>
         `;
       }).join('');
@@ -2027,16 +1942,46 @@
       document.getElementById("shop-pets-container").innerHTML = petItems.map(pet => {
         const owned = playerData.pets.includes(pet.id);
         const isEquipped = playerData.equippedPet === pet.id;
+        const premium = isPremiumRarity(pet.rarity);
+        const curShards = playerData.shards[pet.id] || 0;
+        const canExchange = (playerData.diamonds || 0) >= pet.diamondPrice && curShards >= pet.requiredShards;
+
+        let costHtml = premium
+          ? `<div class="cost-pill-row">
+               <div style="color:#80d8ff; font-weight:bold;">💎 ${pet.diamondPrice.toLocaleString()} 鑽石</div>
+               <div style="color:var(--accent-gold);">🔮 轉蛋碎片 ${curShards} / ${pet.requiredShards}</div>
+             </div>`
+          : `<div class="cost-pill-row">
+               <div style="color:var(--accent-gold); font-weight:bold;">💰 ${pet.price.toLocaleString()} 金幣</div>
+               <div style="color:var(--text-muted);">或 🔮 轉蛋碎片 ${curShards} / ${pet.requiredShards}</div>
+             </div>`;
+
+        let actionHtml = '';
+        if (isEquipped) {
+          actionHtml = `<div class="task-btn-claimed" style="padding:6px;">✓ 出戰隨行中</div>`;
+        } else if (owned) {
+          actionHtml = `<button onclick="equipPet('${pet.id}')" style="width:100%; padding:7px; background:var(--accent-green); color:#000; font-size:11px; font-weight:900;">召喚隨行</button>`;
+        } else if (premium) {
+          actionHtml = canExchange
+            ? `<button class="btn-exchange-premium" onclick="synthesizeItem('${pet.id}')">⚡ 💎+🔮 契約兌換</button>`
+            : `<button class="btn-exchange-locked" onclick="synthesizeItem('${pet.id}')">🔒 需鑽石與轉蛋碎片</button>`;
+        } else {
+          actionHtml = `<button class="btn-buy-gold" onclick="buyWithGold('pet', '${pet.id}')">💰 ${pet.price.toLocaleString()} 金幣購買</button>`;
+        }
+
         return `
           <div class="item-card rarity-${pet.rarity}">
-            <div style="font-size: 11px; font-weight: bold;" class="badge-${pet.rarity}">[${pet.rarityName}] 兇猛戰寵</div>
-            <div class="item-icon-box" style="width: 64px; height: 64px;">${pet.iconSvg}</div>
-            <div style="font-weight: 900; font-size: 13px;">${pet.id}</div>
-            <div style="color: var(--accent-green); font-size: 11px; font-weight: bold; margin: 2px 0;">🩸 羈絆攻擊 +${pet.bonusAtk}</div>
-            <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 6px;">${pet.desc} (需 ${pet.requiredShards} 碎片)</div>
-            ${isEquipped ? '<div class="task-btn-claimed" style="padding:5px;">✓ 出戰隨行中</div>' :
-              (owned ? `<button onclick="equipPet('${pet.id}')" style="width:100%; padding:6px; background:var(--accent-green); color:#000; font-size:11px;">召喚隨行</button>` :
-              `<div style="font-size:10px; color:var(--text-muted); background:#111320; padding:5px; border-radius:6px;">透過深淵召喚 / 碎片合成</div>`)}
+            <div>
+              <div style="font-size: 11px; font-weight: bold;" class="badge-${pet.rarity}">[${pet.rarityName}] 兇猛戰寵</div>
+              <div class="item-icon-box" style="width: 64px; height: 64px;">${pet.iconSvg}</div>
+              <div style="font-weight: 900; font-size: 13px;">${pet.id}</div>
+              <div style="color: var(--accent-green); font-size: 11px; font-weight: bold; margin: 2px 0;">🩸 羈絆攻擊 +${pet.bonusAtk}</div>
+              <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 6px;">${pet.desc}</div>
+            </div>
+            <div>
+              ${costHtml}
+              ${actionHtml}
+            </div>
           </div>
         `;
       }).join('');
@@ -2064,7 +2009,7 @@
 
       const container = document.getElementById("inventory-container");
       if (ownedItems.length === 0) {
-        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px; font-size:12px;">此部位尚無已解鎖裝備，快去轉蛋或合成爐看看吧！</div>`;
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px; font-size:12px;">此部位尚無已解鎖裝備，快去商城購買或透過轉蛋碎片兌換吧！</div>`;
         return;
       }
 
@@ -2072,10 +2017,12 @@
         const isEquipped = Object.values(playerData.equipped).includes(item.id);
         return `
           <div class="item-card rarity-${item.rarity} ${isEquipped ? 'equipped' : ''}">
-            <div style="font-size: 11px; font-weight: bold;" class="badge-${item.rarity}">[${item.rarityName}] ${item.typeLabel}</div>
-            <div class="item-icon-box"><svg viewBox="0 0 100 100">${item.iconSvg}</svg></div>
-            <div style="font-weight: 900; font-size: 13px;">${item.id}</div>
-            <div style="color: var(--accent-green); font-size: 11px; font-weight: bold; margin: 3px 0 8px 0;">⚔️ 攻擊 +${item.bonus}</div>
+            <div>
+              <div style="font-size: 11px; font-weight: bold;" class="badge-${item.rarity}">[${item.rarityName}] ${item.typeLabel}</div>
+              <div class="item-icon-box"><svg viewBox="0 0 100 100">${item.iconSvg}</svg></div>
+              <div style="font-weight: 900; font-size: 13px;">${item.id}</div>
+              <div style="color: var(--accent-green); font-size: 11px; font-weight: bold; margin: 3px 0 8px 0;">⚔️ 攻擊 +${item.bonus}</div>
+            </div>
             ${isEquipped ? '<div class="task-btn-claimed" style="padding: 5px;">✓ 穿戴上陣中</div>' : `<button onclick="equipItem('${item.id}')" style="width:100%; padding:7px; background:linear-gradient(135deg, #00e676, #00b0ff); color:#000; font-weight:900; font-size:11px;">穿戴裝備</button>`}
           </div>
         `;
