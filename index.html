@@ -309,7 +309,9 @@
 
     .battle-camera-scene { position: relative; width: 100%; height: 58%; background: #000; overflow: hidden; }
     .battle-camera-scene canvas { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-    .pose-visual-card { position: absolute; top: 12px; left: 12px; background: rgba(13, 13, 22, 0.88); border: 2px solid var(--accent-green); border-radius: 14px; padding: 8px 14px; display: flex; align-items: center; gap: 10px; z-index: 20; }
+    .pose-visual-card { position: absolute; top: 12px; left: 12px; background: rgba(13, 13, 22, 0.88); border: 2px solid var(--accent-green); border-radius: 14px; padding: 8px 14px; display: flex; align-items: center; gap: 10px; z-index: 20; transition: border-color 0.2s, box-shadow 0.2s; }
+    .pose-card-switch { animation: poseCardSwitch 0.55s ease-out; }
+    @keyframes poseCardSwitch { 0% { transform: scale(1); box-shadow: 0 0 0 rgba(255,234,0,0); } 35% { transform: scale(1.12); box-shadow: 0 0 22px rgba(255,234,0,0.85); border-color: #ffea00; } 100% { transform: scale(1); box-shadow: 0 0 0 rgba(255,234,0,0); } }
     .pose-anim-icon { width: 44px; height: 44px; background: #1e1e30; border-radius: 10px; display: flex; justify-content: center; align-items: center; }
     .camera-feedback-pill { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); background: rgba(10, 10, 18, 0.92); border: 1.5px solid #3a3a58; padding: 8px 18px; border-radius: 20px; font-size: 12px; font-weight: bold; color: var(--accent-green); white-space: nowrap; z-index: 20; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
 
@@ -464,7 +466,7 @@
       <video id="input_video" style="display: none;" playsinline></video>
       <canvas id="output_canvas" width="480" height="640"></canvas>
 
-      <div class="pose-visual-card">
+      <div class="pose-visual-card" id="pose-visual-card">
         <div class="pose-anim-icon" id="pose-svg-icon"></div>
         <div>
           <div style="font-size: 11px; color: var(--accent-green); font-weight: bold;">請執行當前動作</div>
@@ -1304,6 +1306,7 @@
 
     window.grantCameraConsent = async function() {
       BattleAudio.unlock();
+      BattleVoice.unlock();
       document.getElementById("camera-consent-modal").style.display = "none";
       try {
         await startCameraEngine();
@@ -1685,6 +1688,30 @@
           blade.start(now + 0.03); blade.stop(now + 0.21);
         }
       },
+      playSwitchMove(moveKey = "squat") {
+        // 切換動作專屬雙音提示音效，遠距離不看螢幕也能分辨節奏轉換
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const pairs = {
+          squat: [523.25, 659.25],        // C5 -> E5 (穩定深蹲)
+          jumping_jack: [587.33, 880.00], // D5 -> A5 (跳躍感)
+          high_knees: [659.25, 987.77]    // E5 -> B5 (疾風高抬)
+        };
+        const freqs = pairs[moveKey] || pairs.squat;
+        freqs.forEach((f, idx) => {
+          const t = now + idx * 0.085;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.14, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.15);
+        });
+      },
       playVictory() {
         const ctx = ensureAudioContext();
         if (!ctx) return;
@@ -1705,13 +1732,103 @@
       }
     };
 
+    // =========================================================================
+    // 🗣️ Web Speech API 中文語音教練播報引擎 (支援遠距離聽覺引導 & iOS 解鎖)
+    // =========================================================================
+    let switchVoiceTimer = null;
+    const BattleVoice = (() => {
+      let preferredVoice = null;
+      let activeUtterance = null;
+      let speakDelayTimer = null;
+
+      function pickChineseVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+        preferredVoice =
+          voices.find(v => /^zh[-_]TW/i.test(v.lang)) ||
+          voices.find(v => /^zh[-_]HK/i.test(v.lang)) ||
+          voices.find(v => /^zh/i.test(v.lang)) ||
+          null;
+        return preferredVoice;
+      }
+
+      if ("speechSynthesis" in window) {
+        pickChineseVoice();
+        window.speechSynthesis.onvoiceschanged = pickChineseVoice;
+      }
+
+      function unlock() {
+        if (!soundEnabled || !("speechSynthesis" in window)) return;
+        try {
+          pickChineseVoice();
+          // iOS Safari 須於使用者點擊事件內觸發一次靜音語音以解鎖後續自動播報
+          const u = new SpeechSynthesisUtterance(" ");
+          u.lang = "zh-TW";
+          u.volume = 0;
+          u.rate = 2;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function stop() {
+        if (switchVoiceTimer) { clearTimeout(switchVoiceTimer); switchVoiceTimer = null; }
+        if (speakDelayTimer) { clearTimeout(speakDelayTimer); speakDelayTimer = null; }
+        activeUtterance = null;
+        if ("speechSynthesis" in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
+
+      function speak(text, opts = {}) {
+        if (!soundEnabled || !text || !("speechSynthesis" in window)) return;
+        if (speakDelayTimer) { clearTimeout(speakDelayTimer); speakDelayTimer = null; }
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+          speakDelayTimer = setTimeout(() => {
+            if (!soundEnabled) return;
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "zh-TW";
+            u.rate = opts.rate ?? 1.15;
+            u.pitch = opts.pitch ?? 1.04;
+            u.volume = opts.volume ?? 1.0;
+            const v = preferredVoice || pickChineseVoice();
+            if (v) u.voice = v;
+            activeUtterance = u; // 防止瀏覽器垃圾回收中斷播報
+            u.onend = () => { if (activeUtterance === u) activeUtterance = null; };
+            u.onerror = () => { if (activeUtterance === u) activeUtterance = null; };
+            window.speechSynthesis.speak(u);
+          }, 35);
+        } catch (e) {}
+      }
+
+      function announceMove(moveKey, prefix = "") {
+        const moveName = exerciseVisuals[moveKey]?.name || "深蹲";
+        const phrase = prefix ? `${prefix}，${moveName}` : moveName;
+        speak(phrase, { rate: 1.16 });
+      }
+
+      return { unlock, stop, speak, announceMove };
+    })();
+
     window.toggleBattleSound = function() {
       soundEnabled = !soundEnabled;
       const onIcon = document.getElementById("icon-sound-on");
       const offIcon = document.getElementById("icon-sound-off");
       if (onIcon) onIcon.style.display = soundEnabled ? "block" : "none";
       if (offIcon) offIcon.style.display = soundEnabled ? "none" : "block";
-      if (soundEnabled) BattleAudio.playChargeReady();
+      if (soundEnabled) {
+        BattleAudio.unlock();
+        BattleVoice.unlock();
+        BattleAudio.playChargeReady();
+        if (isBattleActive && !isBattlePaused && comboMoveList[currentComboIndex]) {
+          BattleVoice.announceMove(comboMoveList[currentComboIndex], "音效已開啟，現在動作");
+        }
+      } else {
+        BattleVoice.stop();
+      }
     };
 
     async function requestBattleWakeLock() {
@@ -2029,6 +2146,8 @@
       document.getElementById("active-stage-title").textContent = currentStage.name;
       document.getElementById("battle-player-atk").textContent = getCalculatedAtk();
       BattleAudio.unlock();
+      BattleVoice.unlock();
+      BattleVoice.stop();
       document.getElementById("monster-name").textContent = currentStage.enemy;
       const mBoxEl = document.getElementById("battle-monster-box");
       mBoxEl.classList.remove("monster-ko-anim", "monster-hit-anim");
@@ -2046,14 +2165,24 @@
       isBattlePaused = false;
       const overlay = document.getElementById("countdown-overlay");
       const numEl = document.getElementById("countdown-number");
-      document.getElementById("countdown-stage-name").textContent = `${currentStage.name} - ${currentStage.enemy} (HP: ${monsterMaxHp})`;
+      const firstMoveKey = comboMoveList[0] || "squat";
+      const firstMoveName = exerciseVisuals[firstMoveKey]?.name || "深蹲";
+      document.getElementById("countdown-stage-name").textContent = `${currentStage.name} - ${currentStage.enemy} ｜ 第一個動作：${firstMoveName}`;
       overlay.style.display = "flex";
 
       const sequence = ["3", "2", "1", "FIGHT!"];
       for (let i = 0; i < sequence.length; i++) {
         numEl.textContent = sequence[i];
-        BattleAudio.playCountdown(i === sequence.length - 1);
-        await new Promise(r => setTimeout(r, 800));
+        const isFight = i === sequence.length - 1;
+        BattleAudio.playCountdown(isFight);
+        if (i === 0) {
+          // 倒數開始時先播報第一個動作名稱，讓玩家退後站定位時就能聽到
+          BattleVoice.speak(`準備，第一個動作，${firstMoveName}`, { rate: 1.1 });
+        } else if (isFight) {
+          // 正式開打瞬間再精簡提醒一次動作名稱
+          BattleVoice.speak(`開始，${firstMoveName}`, { rate: 1.18 });
+        }
+        await new Promise(r => setTimeout(r, 850));
       }
       overlay.style.display = "none";
 
@@ -2069,19 +2198,27 @@
 
     window.openPauseMenu = function() {
       isBattlePaused = true;
+      BattleVoice.stop();
       document.getElementById("battle-pause-modal").style.display = "flex";
     };
     window.pauseBattleAction = function() {
       isBattlePaused = true;
+      BattleVoice.stop();
       document.getElementById("pause-modal-title").textContent = "⏸️ 戰鬥已暫停";
     };
     window.resumeBattleAction = function() {
       isBattlePaused = false;
       document.getElementById("battle-pause-modal").style.display = "none";
+      BattleAudio.unlock();
+      BattleVoice.unlock();
+      if (isBattleActive && comboMoveList[currentComboIndex]) {
+        BattleVoice.announceMove(comboMoveList[currentComboIndex], "繼續戰鬥");
+      }
     };
     window.leaveBattleAction = async function() {
       isBattleActive = false;
       isBattlePaused = false;
+      BattleVoice.stop();
       document.getElementById("battle-pause-modal").style.display = "none";
       document.getElementById("fullscreen-battle").style.display = "none";
       releaseBattleWakeLock();
@@ -2112,7 +2249,11 @@
       monsterHp = Math.max(0, monsterHp - finalDamage);
       const isKO = monsterHp <= 0;
 
+      const prevMoveType = comboMoveList[currentComboIndex];
       currentComboIndex = (currentComboIndex + 1) % comboMoveList.length;
+      const nextMoveType = comboMoveList[currentComboIndex];
+      const hasMoveChanged = nextMoveType !== prevMoveType;
+
       resetPoseTrackingState();
       renderComboSequence();
 
@@ -2121,12 +2262,14 @@
       const heroBox = document.getElementById("battle-hero-box");
       const monsterBox = document.getElementById("battle-monster-box");
       const dmgEl = document.getElementById("dmg-popup");
+      const poseCardEl = document.getElementById("pose-visual-card");
 
       heroBox.classList.remove("hero-attack-anim", "hero-charged-glow");
       monsterBox.classList.remove("monster-hit-anim", "monster-ko-anim");
       dmgEl.classList.remove("dmg-anim", "dmg-crit");
       sceneEl.classList.remove("battle-scene-shake", "battle-scene-shake-heavy");
       flashEl.classList.remove("flash-normal", "flash-crit", "flash-jack", "flash-knees");
+      if (poseCardEl) poseCardEl.classList.remove("pose-card-switch");
       void heroBox.offsetWidth;
 
       // 播放動態音效與 Canvas 2D 純向量劍氣粒子特效 (無符號)
@@ -2145,12 +2288,30 @@
       document.getElementById("monster-hp").textContent = monsterHp;
       document.getElementById("monster-hp-bar").style.width = `${(monsterHp / monsterMaxHp) * 100}%`;
 
+      if (switchVoiceTimer) { clearTimeout(switchVoiceTimer); switchVoiceTimer = null; }
+
       if (isKO) {
         isBattleActive = false;
+        BattleVoice.stop();
         setTimeout(() => {
           BattleAudio.playVictory();
-          setTimeout(() => handleStageVictory(), 350);
+          BattleVoice.speak("討伐成功！", { rate: 1.08 });
+          setTimeout(() => handleStageVictory(), 450);
         }, 420);
+      } else {
+        if (hasMoveChanged && poseCardEl) {
+          poseCardEl.classList.add("pose-card-switch");
+        }
+        // 等攻擊斬擊音效落點後 (260ms)，播報下一個要做的動作名稱，避免聲音打架
+        switchVoiceTimer = setTimeout(() => {
+          if (!isBattleActive || isBattlePaused) return;
+          if (hasMoveChanged) {
+            BattleAudio.playSwitchMove(nextMoveType);
+            BattleVoice.announceMove(nextMoveType, "換動作");
+          } else {
+            BattleVoice.announceMove(nextMoveType, "繼續");
+          }
+        }, 260);
       }
     }
 
@@ -2634,6 +2795,7 @@
 
     let poseState = "UP";
     let minSquatAngle = 180;
+    let minHipDropRatio = 1.5;
     let lastHighKneeLeg = null;
     let currentLiftLeg = null;
     let cameraInstance = null;
@@ -2642,6 +2804,7 @@
     function resetPoseTrackingState() {
       poseState = "UP";
       minSquatAngle = 180;
+      minHipDropRatio = 1.5;
       currentLiftLeg = null;
       document.getElementById("battle-hero-box")?.classList.remove("hero-charged-glow");
     }
@@ -2650,6 +2813,17 @@
       const radians = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);
       let angle = Math.abs(radians * 180.0 / Math.PI);
       return angle > 180.0 ? 360 - angle : angle;
+    }
+
+    function calculateAngle3D(a, b, c) {
+      const v1x = a.x - b.x, v1y = a.y - b.y, v1z = (a.z || 0) - (b.z || 0);
+      const v2x = c.x - b.x, v2y = c.y - b.y, v2z = (c.z || 0) - (b.z || 0);
+      const dot = v1x * v2x + v1y * v2y + v1z * v2z;
+      const mag1 = Math.hypot(v1x, v1y, v1z);
+      const mag2 = Math.hypot(v2x, v2y, v2z);
+      if (mag1 === 0 || mag2 === 0) return 180;
+      const cosTheta = Math.max(-1, Math.min(1, dot / (mag1 * mag2)));
+      return Math.acos(cosTheta) * (180.0 / Math.PI);
     }
 
     function drawMinimalImportantSkeleton(ctx, lm, w, h, activeMoveType) {
@@ -2706,7 +2880,7 @@
           const lKnee = lm[25], rKnee = lm[26];
           const lAnkle = lm[27], rAnkle = lm[28];
 
-          const isUprightTorso = (lShoulder.y < lHip.y - 0.12) && (rShoulder.y < rHip.y - 0.12);
+          const isUprightTorso = (lShoulder.y < lHip.y - 0.05) && (rShoulder.y < rHip.y - 0.05);
           if (!isUprightTorso) {
             statusBadge.textContent = "⚠️ 請保持直立站姿面對鏡頭！";
             statusBadge.style.color = "#ff5252";
@@ -2714,42 +2888,61 @@
             return;
           }
 
-          const angleL = calculateAngle(lHip, lKnee, lAnkle);
-          const angleR = calculateAngle(rHip, rKnee, rAnkle);
+          // 優先使用 MediaPipe 3D 世界座標計算真實膝角，消除正面拍攝的 2D 景深透視誤差
+          const wlm = results.poseWorldLandmarks;
+          const use3D = Array.isArray(wlm) && wlm.length >= 29;
+          const angleL = use3D ? calculateAngle3D(wlm[23], wlm[25], wlm[27]) : calculateAngle(lHip, lKnee, lAnkle);
+          const angleR = use3D ? calculateAngle3D(wlm[24], wlm[26], wlm[28]) : calculateAngle(rHip, rKnee, rAnkle);
 
           if (moveType === "squat") {
             const avgAngle = (angleL + angleR) / 2;
-            const isSymmetric = Math.abs(angleL - angleR) <= 20;
-            const thighLenL = Math.hypot(lHip.x - lKnee.x, lHip.y - lKnee.y);
-            const thighLenR = Math.hypot(rHip.x - rKnee.x, rHip.y - rKnee.y);
-            const avgThighLen = (thighLenL + thighLenR) / 2;
+            const isSymmetric = Math.abs(angleL - angleR) <= 25;
+
+            // 改以「幾乎不縮短的小腿長度 avgShinLen」作為基準，避免正面深蹲時大腿 2D 投影縮短導致誤判鞠躬
+            const shinLenL = Math.hypot(lKnee.x - lAnkle.x, lKnee.y - lAnkle.y);
+            const shinLenR = Math.hypot(rKnee.x - rAnkle.x, rKnee.y - rAnkle.y);
+            const avgShinLen = Math.max(0.05, (shinLenL + shinLenR) / 2);
+
+            const avgShoulderY = (lShoulder.y + rShoulder.y) / 2;
             const avgHipY = (lHip.y + rHip.y) / 2;
             const avgKneeY = (lKnee.y + rKnee.y) / 2;
 
-            const isHipSunk = (avgKneeY - avgHipY) < (avgThighLen * 0.55);
+            // hipDropRatio: 站立時約 0.90~1.15；真正深蹲時臀部下沉接近膝高，降至 < 0.65 (深蹲可達 < 0.35)
+            const hipDropRatio = (avgKneeY - avgHipY) / avgShinLen;
+            const torsoRatio = (avgHipY - avgShoulderY) / avgShinLen;
+            const isHipSunk = hipDropRatio < 0.65;
 
-            if (angleL < 100 && angleR < 100 && isSymmetric && isHipSunk) {
+            const downAngleLimit = use3D ? 118 : 135;
+            const upAngleLimit = use3D ? 150 : 160;
+
+            if (angleL < downAngleLimit && angleR < downAngleLimit && isSymmetric && isHipSunk) {
               if (poseState !== "DOWN") {
                 BattleAudio.playChargeReady();
                 document.getElementById("battle-hero-box")?.classList.add("hero-charged-glow");
               }
               poseState = "DOWN";
               if (avgAngle < minSquatAngle) minSquatAngle = avgAngle;
+              if (hipDropRatio < minHipDropRatio) minHipDropRatio = hipDropRatio;
               statusBadge.textContent = `雙腿深蹲到位 (${Math.round(avgAngle)}°) - 請站直發動攻擊！`;
               statusBadge.style.color = "#ffea00";
-            } else if (angleL > 165 && angleR > 165 && poseState === "DOWN") {
+            } else if (angleL > upAngleLimit && angleR > upAngleLimit && hipDropRatio > 0.72 && poseState === "DOWN") {
               poseState = "UP";
-              const isPerfect = minSquatAngle < 88;
+              const isPerfect = (minSquatAngle < 95) || (minHipDropRatio < 0.35);
               minSquatAngle = 180;
+              minHipDropRatio = 1.5;
               statusBadge.textContent = isPerfect ? `完美深度深蹲暴擊 (1.3x)！` : `標準深蹲攻擊 (1.0x)！`;
               statusBadge.style.color = "#00e676";
               triggerActionSuccess(isPerfect ? 1.3 : 1.0, isPerfect ? "完美深蹲" : "深蹲", "squat");
             } else if (poseState === "UP") {
-              if ((angleL < 125 || angleR < 125) && !isHipSunk) {
-                statusBadge.textContent = `⚠️ 請往下蹲低臀部，勿僅彎腰鞠躬！`;
+              // 真正彎腰鞠躬：上身明顯前傾壓縮但臀部完全沒下沉
+              if (torsoRatio < 0.62 && hipDropRatio > 0.75) {
+                statusBadge.textContent = `⚠️ 請挺胸並往下蹲低臀部，勿彎腰鞠躬！`;
                 statusBadge.style.color = "#ff8a80";
+              } else if (avgAngle < 140 && !isHipSunk) {
+                statusBadge.textContent = `再蹲低一點！讓臀部接近膝蓋高度 (${Math.round(avgAngle)}°)`;
+                statusBadge.style.color = "#ffab00";
               } else {
-                statusBadge.textContent = `🏋️ 請雙腿同步下蹲 <100° (目前 ${Math.round(avgAngle)}°)`;
+                statusBadge.textContent = `請雙腿同步下蹲 (目前膝角 ${Math.round(avgAngle)}°)`;
                 statusBadge.style.color = "#ffffff";
               }
             }
@@ -2790,9 +2983,10 @@
               statusBadge.style.color = "#ffea00";
             }
           } else if (moveType === "high_knees") {
-            const leftLegValidLift = (lKnee.y <= lHip.y + 0.01) && (angleL < 110) && (angleR > 155);
-            const rightLegValidLift = (rKnee.y <= rHip.y + 0.01) && (angleR < 110) && (angleL > 155);
-            const bothLegsStanding = (lKnee.y > lHip.y + 0.14) && (rKnee.y > rHip.y + 0.14) && (angleL > 155) && (angleR > 155);
+            const hkStandLimit = use3D ? 145 : 155;
+            const leftLegValidLift = (lKnee.y <= lHip.y + 0.02) && (angleL < 118) && (angleR > hkStandLimit);
+            const rightLegValidLift = (rKnee.y <= rHip.y + 0.02) && (angleR < 118) && (angleL > hkStandLimit);
+            const bothLegsStanding = (lKnee.y > lHip.y + 0.12) && (rKnee.y > rHip.y + 0.12) && (angleL > hkStandLimit) && (angleR > hkStandLimit);
 
             if (poseState === "UP") {
               if (leftLegValidLift) {
