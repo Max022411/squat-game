@@ -501,6 +501,8 @@
           AI 科學化體感健身冒險！<br>深蹲、開合跳化為真實劍氣，鍛造 25 件神兵與 7 大戰寵！
         </p>
         <button id="btn-login" class="btn-primary" style="font-size: 16px;">🚀 Google 帳號快速登入</button>
+        <button id="btn-guest" style="width: 100%; margin-top: 12px; padding: 13px; font-size: 15px; background: rgba(0, 229, 255, 0.12); color: var(--accent-cyan); border: 1.5px solid var(--accent-cyan);">👀 免登入立即試玩</button>
+        <p style="color: var(--text-muted); font-size: 11px; margin: 8px 0 0 0;">試玩模式不需帳號，但進度不會保存、不列入排行榜</p>
       </div>
     </div>
 
@@ -517,6 +519,7 @@
         </div>
       </div>
 
+      <div id="guest-banner" style="display: none; background: rgba(0, 229, 255, 0.12); border-bottom: 1px solid rgba(0, 229, 255, 0.4); color: #84ffff; font-size: 11px; padding: 7px 12px; text-align: center;">👀 試玩模式：可直接遊玩，進度不會保存；用 Google 登入才會記錄等級與排行榜</div>
       <div class="content-area">
         
         <!-- 1. 🏠 大廳 -->
@@ -942,7 +945,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -961,6 +964,24 @@
     const googleProvider = new GoogleAuthProvider();
 
     let currentUser = null;
+    let isGuest = false; // 試玩模式：不讀寫 Firestore，進度只存在這次開啟的頁面
+
+    function freshPlayerData(today = "") {
+      return {
+        level: 1, exp: 0, maxExp: 100, baseAtk: 10, totalSquats: 0, gold: 500, diamonds: 0,
+        inventory: ["新手木棒"],
+        equipped: { weapon: "新手木棒", head: "無", chest: "無", shoes: "無" },
+        pets: [], equippedPet: null, clearedStages: [], stageAttempts: {}, shards: {}, friends: [],
+        lastCheckin: "", dailyDate: today, dailyMoves: 0, dailyStages: 0, claimedTasks: []
+      };
+    }
+
+    // 所有玩家資料寫入都經過這裡；試玩模式直接略過，不存檔
+    async function savePlayer(fields) {
+      if (isGuest || !currentUser) return;
+      await updateDoc(doc(db, "players", currentUser.uid), fields);
+    }
+
     let playerData = {
       level: 1, exp: 0, maxExp: 100, baseAtk: 10, totalSquats: 0, gold: 500, diamonds: 0,
       inventory: ["新手木棒"],
@@ -1229,8 +1250,31 @@
       renderInventory();
     };
 
+    function startGuestSession(user) {
+      isGuest = true;
+      currentUser = user; // 匿名登入失敗時為 null，仍可在本機試玩
+      document.getElementById("login-container").style.display = "none";
+      document.getElementById("app-container").style.display = "flex";
+      document.getElementById("guest-banner").style.display = "block";
+      document.getElementById("ui-name").textContent = "訪客試玩";
+      playerData = freshPlayerData(new Date().toISOString().slice(0, 10));
+      updateUI();
+      renderQuestMap();
+      renderInventory();
+      if (!hasAskedCameraConsent) {
+        hasAskedCameraConsent = true;
+        document.getElementById("camera-consent-modal").style.display = "flex";
+      }
+    }
+
     onAuthStateChanged(auth, async (user) => {
+      if (user && user.isAnonymous) {
+        startGuestSession(user);
+        return;
+      }
       if (user) {
+        isGuest = false;
+        document.getElementById("guest-banner").style.display = "none";
         currentUser = user;
         document.getElementById("login-container").style.display = "none";
         document.getElementById("app-container").style.display = "flex";
@@ -1295,14 +1339,36 @@
           hasAskedCameraConsent = true;
           document.getElementById("camera-consent-modal").style.display = "flex";
         }
-      } else {
+      } else if (!isGuest) {
+        currentUser = null;
         document.getElementById("login-container").style.display = "block";
         document.getElementById("app-container").style.display = "none";
       }
     });
 
     document.getElementById("btn-login").onclick = () => signInWithPopup(auth, googleProvider).catch(console.error);
-    document.getElementById("btn-logout").onclick = () => signOut(auth);
+    document.getElementById("btn-guest").onclick = async () => {
+      try {
+        await signInAnonymously(auth); // 成功後由 onAuthStateChanged 進入試玩
+      } catch (err) {
+        console.warn("匿名登入未啟用，改用本機試玩", err);
+        startGuestSession(null);
+      }
+    };
+    document.getElementById("btn-logout").onclick = async () => {
+      const wasGuest = isGuest;
+      isGuest = false;
+      document.getElementById("guest-banner").style.display = "none";
+      playerData = freshPlayerData();
+      if (auth.currentUser) {
+        await signOut(auth);
+      }
+      if (wasGuest || !auth.currentUser) {
+        currentUser = null;
+        document.getElementById("login-container").style.display = "block";
+        document.getElementById("app-container").style.display = "none";
+      }
+    };
 
     window.grantCameraConsent = async function() {
       BattleAudio.unlock();
@@ -1325,7 +1391,7 @@
       if (playerData.lastCheckin === today) return alert("今日已經簽到過了，請明天再來！");
       playerData.lastCheckin = today;
       playerData.gold += 200;
-      await updateDoc(doc(db, "players", currentUser.uid), {
+      await savePlayer({
         gold: playerData.gold,
         lastCheckin: today
       });
@@ -1380,7 +1446,7 @@
       }
 
       if (currentUser) {
-        await updateDoc(doc(db, "players", currentUser.uid), {
+        await savePlayer({
           gold: playerData.gold,
           diamonds: playerData.diamonds,
           claimedTasks: playerData.claimedTasks
@@ -2189,7 +2255,7 @@
       if (!playerData.clearedStages.includes(currentStage.id)) {
         playerData.stageAttempts[currentStage.id] = (playerData.stageAttempts[currentStage.id] || 0) + 1;
         if (currentUser) {
-          updateDoc(doc(db, "players", currentUser.uid), { stageAttempts: playerData.stageAttempts });
+          savePlayer({ stageAttempts: playerData.stageAttempts });
         }
       }
 
@@ -2224,7 +2290,7 @@
       releaseBattleWakeLock();
 
       if (sessionSquats > 0 && currentUser) {
-        await updateDoc(doc(db, "players", currentUser.uid), {
+        await savePlayer({
           totalSquats: playerData.totalSquats, dailyMoves: playerData.dailyMoves
         });
       }
@@ -2347,7 +2413,7 @@
         }
 
         if (currentUser) {
-          await updateDoc(doc(db, "players", currentUser.uid), {
+          await savePlayer({
             level: playerData.level, exp: playerData.exp, maxExp: playerData.maxExp, baseAtk: playerData.baseAtk,
             totalSquats: playerData.totalSquats, dailyMoves: playerData.dailyMoves, dailyStages: playerData.dailyStages,
             gold: playerData.gold, diamonds: playerData.diamonds, clearedStages: playerData.clearedStages,
@@ -2365,7 +2431,7 @@
         alert(`🎉 首次擊敗 ${currentStage.enemy}！(共運動 ${totalRepsDone} 下)${bonusLine}\n💰 金幣 +${rewardGold.toLocaleString()}G | 💎 鑽石 +${rewardDiamonds} | ✨ 經驗 +${rewardExp.toLocaleString()} EXP`);
       } else {
         if (currentUser) {
-          await updateDoc(doc(db, "players", currentUser.uid), {
+          await savePlayer({
             totalSquats: playerData.totalSquats,
             dailyMoves: playerData.dailyMoves,
             dailyStages: playerData.dailyStages
@@ -2397,7 +2463,7 @@
       }
 
       if (currentUser) {
-        await updateDoc(doc(db, "players", currentUser.uid), { gold: playerData.gold, shards: playerData.shards });
+        await savePlayer({ gold: playerData.gold, shards: playerData.shards });
       }
       updateUI();
 
@@ -2444,7 +2510,7 @@
       }
 
       if (currentUser) {
-        await updateDoc(doc(db, "players", currentUser.uid), {
+        await savePlayer({
           gold: playerData.gold,
           inventory: playerData.inventory,
           pets: playerData.pets
@@ -2489,7 +2555,7 @@
       }
 
       if (currentUser) {
-        await updateDoc(doc(db, "players", currentUser.uid), {
+        await savePlayer({
           inventory: playerData.inventory,
           pets: playerData.pets,
           shards: playerData.shards,
@@ -2670,7 +2736,7 @@
 
     window.equipPet = async function(petId) {
       playerData.equippedPet = petId;
-      await updateDoc(doc(db, "players", currentUser.uid), { equippedPet: playerData.equippedPet });
+      await savePlayer({ equippedPet: playerData.equippedPet });
       renderPetsShop();
       syncHeroSVG();
       updateUI();
@@ -2714,7 +2780,7 @@
       const item = shopItems.find(i => i.id === itemId);
       if (!item) return;
       playerData.equipped[item.type] = itemId;
-      await updateDoc(doc(db, "players", currentUser.uid), { equipped: playerData.equipped });
+      await savePlayer({ equipped: playerData.equipped });
       renderInventory();
       updateUI();
     };
@@ -2723,7 +2789,13 @@
       const listEl = document.getElementById("leaderboard-list");
       listEl.innerHTML = "讀取排行榜中...";
       const q = query(collection(db, "players"), orderBy("totalSquats", "desc"), limit(10));
-      const querySnapshot = await getDocs(q);
+      let querySnapshot;
+      try {
+        querySnapshot = await getDocs(q);
+      } catch (err) {
+        listEl.innerHTML = isGuest ? "試玩模式無法讀取排行榜，請用 Google 帳號登入" : "排行榜讀取失敗，請稍後再試";
+        return;
+      }
       let html = "", rank = 1;
       querySnapshot.forEach((docSnap) => {
         const data = docSnap.data();
@@ -2758,6 +2830,7 @@
     window.addFriend = async function() {
       const emailInput = document.getElementById("friend-email-input");
       const email = emailInput.value.trim();
+      if (isGuest) return alert("試玩模式無法結盟好友，請改用 Google 帳號登入！");
       if (!email) return alert("請輸入好友的 Google Email！");
       if (currentUser && email === currentUser.email) return alert("不能加自己為好友喔！");
 
@@ -2780,7 +2853,7 @@
       });
 
       if (currentUser) {
-        await updateDoc(doc(db, "players", currentUser.uid), { friends: playerData.friends });
+        await savePlayer({ friends: playerData.friends });
       }
       emailInput.value = "";
       alert(`🎉 成功與【${friendDoc.name}】結為冒險好友！`);
